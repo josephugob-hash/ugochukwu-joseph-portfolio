@@ -1,5 +1,5 @@
-import { site } from "./config.js?v=10";
-import { projects } from "./projects.js?v=10";
+import { site } from "./config.js?v=11";
+import { projects } from "./projects.js?v=11";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -106,8 +106,8 @@ orbit.innerHTML = clips.map((c, i) => {
 }).join("");
 function sizeMac() {
   const w = stage.clientWidth, h = stage.clientHeight;
-  const mw = Math.round(Math.min(420, w * (small ? 0.58 : 0.6), h * 0.68));
-  const r = Math.round(mw * (small ? 0.8 : 0.84));
+  const mw = Math.round(Math.min(460, w * (small ? 0.58 : 0.7), h * 0.7));
+  const r = Math.round(mw * (small ? 0.8 : 0.8));
   stage.style.setProperty("--mw", `${mw}px`);
   stage.style.setProperty("--r", `${r}px`);
 }
