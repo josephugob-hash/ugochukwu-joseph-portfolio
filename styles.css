@@ -99,6 +99,7 @@ section{position:relative}
 
 /* ---------- Aurora ---------- */
 .aurora{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.aurora.rise{-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
 .orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;mix-blend-mode:screen;will-change:transform}
 .orb.red{width:46vw;height:46vw;background:var(--red);left:38%;top:-8%;animation:drift1 18s ease-in-out infinite alternate}
 .orb.orange{width:34vw;height:34vw;background:var(--orange);left:58%;top:28%;opacity:.42;animation:drift2 22s ease-in-out infinite alternate}
@@ -152,6 +153,7 @@ section{position:relative}
 .grow{opacity:0;transform:scale(.6) translateY(40px);clip-path:inset(46% 46% 46% 46% round 40px);
   transition:opacity .5s var(--ease),transform .8s var(--spring),clip-path .7s var(--ease);transition-delay:var(--gd,0s)}
 .grow.in{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 0)}
+.grow.done{clip-path:none}
 
 /* ---------- Reel ---------- */
 .reel{padding:120px 0 80px;display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -215,6 +217,7 @@ section{position:relative}
 .wcard{grid-column:span 6;border-radius:30px;padding:10px;cursor:pointer;text-align:left;transition:transform .6s var(--spring),box-shadow .6s,opacity .5s,clip-path .7s var(--ease)}
 .wcard:nth-child(4n+1),.wcard:nth-child(4n+4){grid-column:span 7}
 .wcard:nth-child(4n+2),.wcard:nth-child(4n+3){grid-column:span 5}
+.wcard:nth-child(4n+2) .cover,.wcard:nth-child(4n+3) .cover{aspect-ratio:7/6}
 .wcard:hover{transform:translateY(-8px);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),30px 60px 90px -30px rgba(0,0,0,.95),0 0 70px -30px rgba(255,90,40,.5)}
 .cover{position:relative;aspect-ratio:16/10;border-radius:22px;overflow:hidden;background:#0d0d14}
 .cover .cb{position:absolute;border-radius:50%;filter:blur(34px);mix-blend-mode:screen;animation:coverDrift var(--dur,12s) ease-in-out infinite alternate}
@@ -344,7 +347,7 @@ section{position:relative}
   .hero-object{order:-1;height:min(360px,44vh);margin:-10px -24px 0}
   .float-chip{display:none}
   .torch{margin-top:16px}
-  .work-grid{grid-template-columns:1fr}.wcard,.wcard:nth-child(n){grid-column:auto}
+  .work-grid{grid-template-columns:1fr}.wcard,.wcard:nth-child(n){grid-column:auto}.wcard:nth-child(n) .cover{aspect-ratio:16/10}
   .about{grid-template-columns:1fr;gap:50px;justify-items:center}
   .about-copy{text-align:left}
   .contact-buttons{grid-template-columns:1fr}

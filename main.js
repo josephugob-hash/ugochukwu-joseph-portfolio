@@ -67,8 +67,7 @@ else { sessionStorage.setItem("uj-intro", "1"); setTimeout(startPage, 1650); }
 const prism = $("#prism");
 import("./scene.js").then(m => m.startScene(prism, { reduced })).then(ok => {
   if (ok) { prism.classList.add("on"); $("#heroObject").classList.add("webgl"); }
-  else document.title += " [3D:off]";
-}).catch(err => { document.title += " [3D:err " + (err && err.message || err) + "]"; });
+}).catch(() => {});
 
 /* ---------- Cursor glow ---------- */
 const glow = $("#cursorGlow");
@@ -189,7 +188,7 @@ function revealGrow() {
   pendingGrow = pendingGrow.filter(el => {
     if (el.offsetParent === null && !el.closest("#case")) return true;
     const r = el.getBoundingClientRect();
-    if (r.top < vh * 0.92 && r.bottom > 0) { el.classList.add("in"); return false; }
+    if (r.top < vh * 0.92 && r.bottom > 0) { el.classList.add("in"); setTimeout(() => el.classList.add("done"), 1100); return false; }
     return true;
   });
 }
@@ -238,7 +237,7 @@ function onScroll() {
   }
   // process line
   const tr = timeline.getBoundingClientRect();
-  const tp = clamp((vh * 0.62 - tr.top) / tr.height);
+  const tp = clamp((vh * 0.72 - tr.top) / tr.height);
   lineFill.style.height = `${tp * 100}%`;
   const fillY = tr.top + tp * tr.height;
   steps.forEach(s => { const sr = s.getBoundingClientRect(); s.classList.toggle("lit", fillY >= sr.top + sr.height / 2 - 4 || reduced && sr.top < vh); });
