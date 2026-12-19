@@ -179,7 +179,20 @@ const navLinks = $$(".nav-bar a");
 const io = new IntersectionObserver(entries => entries.forEach(e => {
   if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
 }), { threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
-$$(".blur-in,.grow").forEach(el => io.observe(el));
+$$(".blur-in").forEach(el => io.observe(el));
+// Panels that grow from a dot are clipped while hidden, which hides them from IntersectionObserver,
+// so they are revealed from their box position on scroll instead.
+let pendingGrow = $$(".grow");
+function revealGrow() {
+  if (!pendingGrow.length) return;
+  const vh = innerHeight;
+  pendingGrow = pendingGrow.filter(el => {
+    if (el.offsetParent === null && !el.closest("#case")) return true;
+    const r = el.getBoundingClientRect();
+    if (r.top < vh * 0.92 && r.bottom > 0) { el.classList.add("in"); return false; }
+    return true;
+  });
+}
 const contactIO = new IntersectionObserver(([e]) => { if (e.isIntersecting) { $("#contact").classList.add("in"); contactH.classList.add("typed"); contactIO.disconnect(); } }, { threshold: 0.25 });
 contactIO.observe(contactH);
 
@@ -204,6 +217,7 @@ function onScroll() {
   ticking = false;
   const y = scrollY, vh = innerHeight;
   nav.classList.toggle("small", y > 60);
+  revealGrow();
   // hero: glass object shrinks and fades as the reel frame grows from it
   const hp = clamp(y / vh);
   if (!reduced) {
