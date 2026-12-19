@@ -1,5 +1,5 @@
-import { site } from "./config.js?v=11";
-import { projects } from "./projects.js?v=11";
+import { site } from "./config.js?v=12";
+import { projects } from "./projects.js?v=12";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -305,38 +305,53 @@ function onScroll() {
 addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 addEventListener("resize", onScroll); onScroll();
 
-/* ---------- Brief form -> straight to Joseph's inbox (FormSubmit), email app as a fallback ---------- */
-const form = $("#briefForm"), note = $("#formNote"), sendBtn = $("#briefSend");
+/* ---------- Brief form -> Joseph's inbox (FormSubmit) ---------- */
+const form = $("#briefForm"), note = $("#formNote"), sendBtn = $("#briefSend"), sendLabel = sendBtn.querySelector("span");
 const val = n => (form.elements[n].value || "").trim();
-const briefText = () => `Name: ${val("name")}\nWork email: ${val("email")}\nCompany: ${val("company")}\nWebsite: ${val("website")}\n\nWhat they're launching / need:\n${val("what")}`;
+const briefText = () => `Name: ${val("name")}\nEmail: ${val("email")}\nCompany: ${val("company")}\nWebsite: ${val("website")}\n\nWhat they need:\n${val("what")}`;
 const briefSubject = () => `New brief from ${val("name")}${val("company") ? `, ${val("company")}` : ""}`;
-function openMailFallback() {
-  location.href = `mailto:${site.email}?subject=${encodeURIComponent(briefSubject())}&body=${encodeURIComponent(briefText())}`;
-}
-form.addEventListener("input", e => e.target.classList.remove("bad"));
-form.addEventListener("submit", async e => {
-  e.preventDefault();
-  if (val("_honey")) return; // bots fill hidden fields
-  const missing = ["name", "email", "what"].filter(n => !val(n) || !form.elements[n].checkValidity());
-  missing.forEach(n => form.elements[n].classList.add("bad"));
-  if (missing.length) { note.textContent = "Please add your name, a work email and what you need."; form.elements[missing[0]].focus(); return; }
-  form.classList.add("sending"); sendBtn.querySelector("span").textContent = "Sending…"; note.textContent = "";
+const mailBackup = () => `mailto:${site.email}?subject=${encodeURIComponent(briefSubject())}&body=${encodeURIComponent(briefText())}`;
+const endpoint = `https://formsubmit.co/ajax/${site.formEmail || site.email}`;
+// warm up the connection as soon as the form comes near the screen, so the send itself is quick
+new IntersectionObserver(([e], o) => {
+  if (!e.isIntersecting) return; o.disconnect();
+  const l = document.createElement("link"); l.rel = "preconnect"; l.href = "https://formsubmit.co"; document.head.append(l);
+}, { rootMargin: "600px" }).observe(form);
+
+async function postBrief() {
+  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 20000);
   try {
-    const res = await fetch(`https://formsubmit.co/ajax/${site.formEmail || site.email}`, {
-      method: "POST",
+    const res = await fetch(endpoint, {
+      method: "POST", signal: ctrl.signal,
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
         _subject: briefSubject(), _template: "table", _replyto: val("email"), _captcha: "false",
-        Name: val("name"), "Work email": val("email"), email: val("email"), Company: val("company"), Website: val("website"),
-        "What they're launching / need": val("what"),
+        Name: val("name"), Email: val("email"), email: val("email"), Company: val("company"), Website: val("website"),
+        "What they need": val("what"),
       }),
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || String(data.success) !== "true") throw new Error(data.message || "not sent");
-    form.classList.remove("sending"); form.classList.add("sent"); $("#briefDone").hidden = false;
-  } catch (err) {
-    form.classList.remove("sending"); sendBtn.querySelector("span").textContent = "Send it over";
-    note.innerHTML = `That didn’t go through, so your email app is opening with the brief filled in. You can also write to <a href="mailto:${site.email}">${site.email}</a>.`;
-    openMailFallback();
+    return res.ok && String(data.success) === "true";
+  } finally { clearTimeout(timer); }
+}
+
+form.addEventListener("input", e => e.target.classList.remove("bad"));
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (form.classList.contains("sending")) return;
+  if (val("_honey")) return; // bots fill hidden fields
+  const missing = ["name", "email", "what"].filter(n => !val(n) || !form.elements[n].checkValidity());
+  missing.forEach(n => form.elements[n].classList.add("bad"));
+  if (missing.length) { note.textContent = "Please add your name, your email and what you need."; form.elements[missing[0]].focus(); return; }
+  form.classList.add("sending"); sendLabel.textContent = "Sending…"; note.textContent = "Sending your brief…";
+  let ok = false;
+  try { ok = await postBrief(); } catch { ok = false; }
+  if (!ok) { try { ok = await postBrief(); } catch { ok = false; } } // one quick retry
+  form.classList.remove("sending");
+  if (ok) {
+    form.classList.add("sent"); $("#briefDone").hidden = false; sendLabel.textContent = "Sent";
+  } else {
+    sendLabel.textContent = "Try again";
+    note.innerHTML = `It didn’t send just now. Tap <b>Try again</b>, or <a href="${mailBackup()}">email it to me instead</a>.`;
   }
 });

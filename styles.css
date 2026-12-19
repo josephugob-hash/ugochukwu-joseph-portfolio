@@ -545,3 +545,13 @@ section{position:relative}
 .reason:nth-child(2){--t1:rgba(255,122,26,.24)}.reason:nth-child(3){--t1:rgba(47,123,255,.26)}.reason:nth-child(4){--t1:rgba(255,59,48,.2)}.reason:nth-child(5){--t1:rgba(47,123,255,.22)}
 
 @media (max-width:600px){.card{min-height:0}.card-top{margin-bottom:30px}}
+
+/* ---------- Brief form: quick feedback ---------- */
+#briefSend{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#briefSend:active{transform:scale(.96)}
+#briefSend .spin{display:none;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
+.brief.sending #briefSend .spin{display:inline-block}
+.brief.sending #briefSend svg{display:none}
+.brief.sending #briefSend{opacity:.85;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.form-note a{color:var(--paper);text-decoration:underline;text-underline-offset:3px}

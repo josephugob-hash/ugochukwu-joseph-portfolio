@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body class="is-loading">
   <!-- Intro loader -->
@@ -260,17 +260,17 @@
         <p class="tel-line">Prefer a call? <a data-tel href="#">Call +234 907 849 6562</a></p>
 
         <form class="brief glass grow" id="briefForm" novalidate>
-          <div class="brief-head"><h3>Send a quick brief</h3><span class="brief-badge"><i></i>Goes straight to my inbox</span></div>
+          <div class="brief-head"><h3>Send a quick brief</h3></div>
           <div class="fields">
             <label>Your name<input name="name" autocomplete="name" required /></label>
-            <label>Work email<input name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@company.com" required /></label>
+            <label>Your email<input name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required /></label>
             <label>Company<input name="company" autocomplete="organization" /></label>
             <label>Website<input name="website" inputmode="url" autocomplete="url" placeholder="yourcompany.com" /></label>
             <label class="wide">What are you launching, or what do you need?<textarea name="what" rows="4" placeholder="e.g. a 60-second explainer for our new AI feature" required></textarea></label>
             <label class="hp" aria-hidden="true">Leave this empty<input name="_honey" tabindex="-1" autocomplete="off" /></label>
           </div>
-          <button class="pill-primary" type="submit" id="briefSend"><span>Send it over</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
-          <p class="form-note" id="formNote" role="status">I read every brief myself and reply from my own inbox.</p>
+          <button class="pill-primary" type="submit" id="briefSend"><i class="spin" aria-hidden="true"></i><span>Send it over</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
+          <p class="form-note" id="formNote" role="status" aria-live="polite">I read every brief myself and reply by email.</p>
           <div class="brief-done" id="briefDone" hidden>
             <div class="done-tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
             <h3>Brief received.</h3>
@@ -294,6 +294,6 @@
     </div>
   </div>
 
-  <script type="module" src="main.js?v=11"></script>
+  <script type="module" src="main.js?v=12"></script>
 </body>
 </html>
