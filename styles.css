@@ -530,3 +530,16 @@ section{position:relative}
 @media (prefers-reduced-motion:reduce){
   .pop .pw,.flip{opacity:1;transform:none;filter:none}
 }
+
+/* ---------- Round 2 fixes ---------- */
+.brief-done[hidden]{display:none}
+.hero-object{margin-right:0}
+.mac-3d{left:47%}
+.float-chip{left:0;bottom:6%}
+.why .h2{max-width:20ch}
+.c-red{--c1:rgba(255,59,48,.55);--c2:rgba(255,122,26,.22)}
+.c-orange{--c1:rgba(255,122,26,.5);--c2:rgba(255,59,48,.28)}
+.c-blue{--c1:rgba(47,123,255,.55);--c2:rgba(143,211,255,.18)}
+.c-mix{--c1:rgba(255,59,48,.4);--c2:rgba(47,123,255,.48)}
+.reason{background:radial-gradient(110% 80% at 0% 0%,var(--t1,rgba(255,59,48,.22)),transparent 60%),linear-gradient(180deg,#121017,#09090e)}
+.reason:nth-child(2){--t1:rgba(255,122,26,.24)}.reason:nth-child(3){--t1:rgba(47,123,255,.26)}.reason:nth-child(4){--t1:rgba(255,59,48,.2)}.reason:nth-child(5){--t1:rgba(47,123,255,.22)}

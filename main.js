@@ -1,5 +1,5 @@
-import { site } from "./config.js?v=8";
-import { projects } from "./projects.js?v=8";
+import { site } from "./config.js?v=9";
+import { projects } from "./projects.js?v=9";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -64,8 +64,9 @@ $$(".pop").forEach(h => {
 function paintGradWords() {
   $$(".pop").forEach(h => {
     const g = $$(".pw.g", h); if (!g.length) return;
-    const width = h.getBoundingClientRect().width;
-    g.forEach(w => { w.style.backgroundSize = `${width}px 100%`; w.style.backgroundPosition = `${-w.offsetLeft}px 0`; });
+    const total = g.reduce((t, w) => t + w.offsetWidth, 0) || 1;
+    let x = 0;
+    g.forEach(w => { w.style.backgroundSize = `${total}px 100%`; w.style.backgroundPosition = `${-x}px 0`; x += w.offsetWidth; });
   });
 }
 paintGradWords();
@@ -105,8 +106,8 @@ orbit.innerHTML = clips.map((c, i) => {
 }).join("");
 function sizeMac() {
   const w = stage.clientWidth, h = stage.clientHeight;
-  const mw = Math.round(Math.min(440, w * (small ? 0.6 : 0.66), h * 0.72));
-  const r = Math.round(mw * (small ? 0.8 : 0.92));
+  const mw = Math.round(Math.min(420, w * (small ? 0.58 : 0.6), h * 0.68));
+  const r = Math.round(mw * (small ? 0.8 : 0.84));
   stage.style.setProperty("--mw", `${mw}px`);
   stage.style.setProperty("--r", `${r}px`);
 }
