@@ -1,0 +1,243 @@
+import { site } from "./config.js";
+import { projects } from "./projects.js";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+const mailHref = `mailto:${site.email}?subject=${encodeURIComponent("Let's make my product impossible to ignore")}`;
+
+/* ---------- Contact details from config ---------- */
+$$("[data-mail]").forEach(a => (a.href = mailHref));
+$$("[data-whatsapp]").forEach(a => (a.href = site.whatsapp));
+$$("[data-tel]").forEach(a => (a.href = `tel:${site.phone}`));
+$$("[data-linkedin]").forEach(a => (a.href = site.linkedin));
+$$("[data-email-text]").forEach(e => (e.textContent = site.email));
+$$("[data-phone-text]").forEach(e => (e.textContent = site.phoneDisplay));
+if (site.revisionsIncluded) $("[data-revisions]").textContent = ` ${site.revisionsIncluded} rounds of changes included.`;
+if (site.turnaroundWeeks) { const t = $("[data-turnaround]"); t.textContent = `Typical turnaround: ${site.turnaroundWeeks} weeks from kickoff.`; t.hidden = false; }
+if (site.replyTime) $("#contactSub").textContent = `Tell me what you’re building. I reply within ${site.replyTime}.`;
+if (site.yearsExperience) $("#aboutText").textContent = `I’m Ugochukwu Joseph. I’ve worked in motion design and video for ${site.yearsExperience} years, and today I focus on one thing: helping software companies explain what they’ve built. I obsess over the details people never notice but always feel: the timing of a pop, the weight of a shadow, the moment one shape becomes the next.`;
+if (site.photoUrl) {
+  const img = new Image(); img.src = site.photoUrl; img.alt = "Ugochukwu Joseph, motion designer"; img.loading = "lazy";
+  $(".portrait-placeholder").replaceWith(img);
+  const me = new Image(); me.src = site.photoUrl; me.alt = ""; me.className = "me";
+  $(".based .spark-dot").replaceWith(me);
+}
+if (site.showreelUrl) {
+  const v = document.createElement("video");
+  Object.assign(v, { src: site.showreelUrl, muted: true, loop: true, playsInline: true, autoplay: true, preload: "none" });
+  $(".reel-placeholder").replaceWith(v); $(".reel-label").remove();
+  const btn = $("#soundBtn"); btn.hidden = false;
+  btn.onclick = () => { v.muted = !v.muted; btn.textContent = v.muted ? "Sound on" : "Sound off"; v.play(); };
+}
+
+/* ---------- Split headline words ---------- */
+$$("[data-words]").forEach(el => {
+  const words = el.textContent.split(" ");
+  el.innerHTML = words.map((w, i) => `<span class="word" style="--wd:${(0.12 + i * 0.07).toFixed(2)}s">${w}</span>`).join(" ");
+});
+const contactH = $("#contactH");
+(function splitContact() {
+  let i = 0;
+  const wrap = node => {
+    if (node.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      node.textContent.split(/(\s+)/).forEach(part => {
+        if (!part.trim()) { frag.append(part); return; }
+        const s = document.createElement("span"); s.className = "w"; s.style.setProperty("--wd", `${i++ * 0.09}s`); s.textContent = part; frag.append(s);
+      });
+      node.replaceWith(frag);
+    } else [...node.childNodes].forEach(wrap);
+  };
+  [...contactH.childNodes].forEach(wrap);
+})();
+
+/* ---------- Loader ---------- */
+const loader = $("#loader");
+const seen = sessionStorage.getItem("uj-intro");
+const startPage = () => {
+  loader.classList.add("done"); document.body.classList.remove("is-loading");
+  requestAnimationFrame(() => document.body.classList.add("ready"));
+};
+if (seen || reduced) { loader.style.transition = "none"; startPage(); }
+else { sessionStorage.setItem("uj-intro", "1"); setTimeout(startPage, 1650); }
+
+/* ---------- 3D prism (lazy) ---------- */
+const prism = $("#prism");
+import("./scene.js").then(m => m.startScene(prism, { reduced })).then(ok => {
+  if (ok) { prism.classList.add("on"); $("#heroObject").classList.add("webgl"); }
+}).catch(() => {});
+
+/* ---------- Cursor glow ---------- */
+const glow = $("#cursorGlow");
+let mx = innerWidth / 2, my = innerHeight / 2, gx = mx, gy = my;
+if (finePointer && !reduced) {
+  addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; glow.classList.add("on"); }, { passive: true });
+  document.addEventListener("pointerleave", () => glow.classList.remove("on"));
+  document.addEventListener("pointerover", e => glow.classList.toggle("ring", !!e.target.closest("a,button,.wcard,input,textarea,.tilt")));
+  (function loop() { gx += (mx - gx) * 0.2; gy += (my - gy) * 0.2; glow.style.transform = `translate(${gx}px,${gy}px)`; requestAnimationFrame(loop); })();
+}
+
+/* ---------- Torch headline ---------- */
+const torch = $("#torch");
+const setTorch = (x, y) => { torch.style.setProperty("--tx", `${x}px`); torch.style.setProperty("--ty", `${y}px`); };
+if (finePointer && !reduced) {
+  let tx = -400, ty = -400, cx = tx, cy = ty, active = false;
+  $("#hero").addEventListener("pointermove", e => { const r = torch.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; active = true; });
+  (function loop() {
+    if (!active) { const t = performance.now() / 1000, r = torch.getBoundingClientRect(); tx = r.width * (0.5 + Math.sin(t * 0.5) * 0.4); ty = r.height * (0.5 + Math.cos(t * 0.7) * 0.35); }
+    cx += (tx - cx) * 0.14; cy += (ty - cy) * 0.14; setTorch(cx, cy); requestAnimationFrame(loop);
+  })();
+} else {
+  (function loop() {
+    const t = performance.now() / 1000, r = torch.getBoundingClientRect();
+    setTorch(r.width * (0.5 + Math.sin(t * 0.45) * 0.42), r.height * (0.45 + Math.cos(t * 0.6) * 0.35 + Math.min(scrollY / 2000, 0.15)));
+    if (!reduced) requestAnimationFrame(loop);
+  })();
+  if (reduced) setTorch(9999, 9999), torch.querySelector(".torch-base").style.color = "var(--paper)";
+}
+
+/* ---------- Work grid ---------- */
+const coverHTML = (p, i, big = false) => {
+  const [h1, h2] = p.hue;
+  const c1 = `hsl(${h1} 95% 56%)`, c2 = `hsl(${h2} 95% 58%)`;
+  const ang = (i * 47) % 360;
+  return `<div class="cover" style="background:linear-gradient(${ang}deg,#0d0d14,#12121c)">
+    <i class="cb" style="width:60%;height:90%;left:${8 + (i * 13) % 30}%;top:${-10 + (i * 7) % 20}%;background:${c1};--dur:${10 + i}s;--mx:${20 + i * 3}%;--my:${-10 - i * 2}%"></i>
+    <i class="cb" style="width:55%;height:85%;left:${40 + (i * 9) % 20}%;top:${15 + (i * 5) % 20}%;background:${c2};opacity:.85;--dur:${13 - i * 0.5}s;--mx:-${25 + i * 2}%;--my:${12}%"></i>
+    <i class="ctile" style="width:34%;height:44%;left:${14 + (i * 11) % 30}%;top:16%;--tx2:${12 + i}px;--ty2:-16px;--tr:${(i % 2 ? -1 : 1) * 5}deg"></i>
+    <i class="ctile" style="width:18%;height:28%;left:${58 + (i * 5) % 18}%;top:${22 + (i * 6) % 18}%;border-radius:50%;--tx2:-14px;--ty2:12px;--tr:0deg;animation-delay:-3s"></i>
+    ${p.videoUrl && !big ? `<video src="${p.videoUrl}" muted loop playsinline preload="none"></video>` : ""}
+    ${big ? "" : `<span class="watch">Watch the film</span>`}
+    <span class="cname">${p.name}</span>
+  </div>`;
+};
+const grid = $("#workGrid");
+grid.innerHTML = projects.map((p, i) => `
+  <a class="wcard glass grow" href="#/work/${p.slug}" data-slug="${p.slug}" style="--gd:${(i % 2) * 0.1}s;--sweep-delay:${i * 0.7}s">
+    ${coverHTML(p, i)}
+    <div class="wmeta"><div><h3>${p.name}</h3>${p.description ? `<p>${p.description}</p>` : ""}</div><span class="tag">${p.tag}</span></div>
+  </a>`).join("");
+$$(".wcard").forEach(card => {
+  const v = card.querySelector("video");
+  if (!v) return;
+  card.addEventListener("mouseenter", () => v.play().catch(() => {}));
+  card.addEventListener("mouseleave", () => v.pause());
+});
+
+/* ---------- Case page overlay ---------- */
+const caseEl = $("#case"), caseBody = $("#caseBody");
+let lastScroll = 0;
+function openCase(slug) {
+  const i = projects.findIndex(p => p.slug === slug); if (i < 0) return closeCase(true);
+  const p = projects[i], next = projects[(i + 1) % projects.length];
+  const stills = [0, 1, 2].map(k => coverHTML({ ...p, name: "", hue: [p.hue[(k + 1) % 2], p.hue[k % 2]] }, i + k + 3, true)).join("");
+  caseBody.innerHTML = `
+    <div class="case-hero glass">${p.videoUrl ? `<div class="cover"><video src="${p.videoUrl}" controls playsinline style="opacity:1"></video></div>` : coverHTML(p, i, true)}</div>
+    <p class="eyebrow" style="margin-top:40px"><span class="dot"></span>${p.tag}</p>
+    <h2 class="case-title" id="caseTitle">${p.name}</h2>
+    ${p.description ? `<p class="sub" style="max-width:40rem">${p.description}</p>` : ""}
+    ${p.brief || p.idea ? `<div class="case-grid">
+      ${p.brief ? `<div class="case-block glass"><h3>The brief</h3><p>${p.brief}</p></div>` : ""}
+      ${p.idea ? `<div class="case-block glass"><h3>The idea</h3><p>${p.idea}</p></div>` : ""}
+    </div>` : ""}
+    <div class="stills">${stills}</div>
+    <a class="next glass" href="#/work/${next.slug}"><small>Next project</small><b>${next.name} →</b></a>`;
+  if (caseEl.hidden) { lastScroll = scrollY; caseEl.hidden = false; document.body.style.overflow = "hidden"; requestAnimationFrame(() => caseEl.classList.add("open")); }
+  $(".case-scroll").scrollTo(0, 0);
+  const hero = $(".case-hero");
+  hero.animate([{ transform: "scale(.7) translateY(40px)", opacity: 0, borderRadius: "60px" }, { transform: "none", opacity: 1, borderRadius: "34px" }], { duration: reduced ? 1 : 800, easing: "cubic-bezier(.16,1,.3,1)" });
+  document.title = `${p.name} | Ugochukwu Joseph`;
+  $("#caseClose").focus({ preventScroll: true });
+}
+function closeCase(replace) {
+  if (caseEl.hidden) return;
+  caseEl.classList.remove("open"); document.body.style.overflow = "";
+  setTimeout(() => (caseEl.hidden = true), 400);
+  document.title = "Ugochukwu Joseph | SaaS Motion Designer and Explainer Videos";
+  if (replace !== false && location.hash.startsWith("#/work/")) history.replaceState(null, "", "#work");
+  scrollTo({ top: lastScroll, behavior: "instant" });
+}
+function route() {
+  const m = location.hash.match(/^#\/work\/([\w-]+)/);
+  if (m) openCase(m[1]); else closeCase(false);
+}
+addEventListener("hashchange", route); route();
+$("#caseClose").onclick = () => closeCase(true);
+addEventListener("keydown", e => { if (e.key === "Escape") closeCase(true); });
+
+/* ---------- Nav ---------- */
+const nav = $("#nav");
+const toggle = $("#navToggle"), menu = $("#mobileMenu");
+toggle.onclick = () => { const open = menu.hidden; menu.hidden = !open; toggle.setAttribute("aria-expanded", String(open)); };
+$$("a", menu).forEach(a => a.addEventListener("click", () => { menu.hidden = true; toggle.setAttribute("aria-expanded", "false"); }));
+const navLinks = $$(".nav-bar a");
+
+/* ---------- Reveal on scroll ---------- */
+const io = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+}), { threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
+$$(".blur-in,.grow").forEach(el => io.observe(el));
+const contactIO = new IntersectionObserver(([e]) => { if (e.isIntersecting) { $("#contact").classList.add("in"); contactH.classList.add("typed"); contactIO.disconnect(); } }, { threshold: 0.25 });
+contactIO.observe(contactH);
+
+/* ---------- Tilt cards ---------- */
+if (finePointer && !reduced) {
+  $$(".tilt").forEach(card => {
+    card.addEventListener("pointermove", e => {
+      const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `perspective(900px) rotateY(${x * 14}deg) rotateX(${-y * 14}deg) translateZ(10px)`;
+    });
+    card.addEventListener("pointerleave", () => (card.style.transform = ""));
+  });
+}
+
+/* ---------- Scroll-linked motion ---------- */
+const heroObj = $("#heroObject"), heroCopy = $("#heroCopy"), reelFrame = $("#reelFrame");
+const lineFill = $("#lineFill"), timeline = $("#timeline"), steps = $$(".step");
+const marquee = $("#marquee"), sections = ["work", "process", "about", "contact"].map(id => document.getElementById(id));
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+let ticking = false;
+function onScroll() {
+  ticking = false;
+  const y = scrollY, vh = innerHeight;
+  nav.classList.toggle("small", y > 60);
+  // hero: glass object shrinks and fades as the reel frame grows from it
+  const hp = clamp(y / vh);
+  if (!reduced) {
+    heroObj.style.transform = `translateY(${hp * 120}px) scale(${1 - hp * 0.45}) rotate(${hp * -8}deg)`;
+    heroObj.style.opacity = String(1 - hp * 1.1);
+    heroCopy.style.transform = `translateY(${-hp * 80}px)`; heroCopy.style.opacity = String(1 - hp * 1.2);
+    // reel morph: from a rounded glass blob into a flat 16:9 frame
+    const r = reelFrame.getBoundingClientRect();
+    const rp = clamp(1 - (r.top - vh * 0.15) / (vh * 0.85));
+    const inset = (1 - rp) * 30, round = 34 + (1 - rp) * 160;
+    reelFrame.style.clipPath = `inset(${inset}% ${inset * 0.6}% round ${round}px)`;
+    reelFrame.style.transform = `rotateX(${(1 - rp) * 22}deg) scale(${0.85 + rp * 0.15})`;
+    // marquee drift + focus
+    const mr = marquee.getBoundingClientRect();
+    const mp = (vh - mr.top) / (vh + mr.height);
+    marquee.style.transform = `translateX(${-mp * 40}%)`;
+    marquee.style.setProperty("--mb", `${Math.abs(mp - 0.5) * 10}px`);
+  }
+  // process line
+  const tr = timeline.getBoundingClientRect();
+  const tp = clamp((vh * 0.62 - tr.top) / tr.height);
+  lineFill.style.height = `${tp * 100}%`;
+  const fillY = tr.top + tp * tr.height;
+  steps.forEach(s => { const sr = s.getBoundingClientRect(); s.classList.toggle("lit", fillY >= sr.top + sr.height / 2 - 4 || reduced && sr.top < vh); });
+  // active nav link
+  let active = -1; sections.forEach((s, i) => { if (s.getBoundingClientRect().top < vh * 0.4) active = i; });
+  navLinks.forEach((a, i) => a.classList.toggle("active", i === active));
+}
+addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+addEventListener("resize", onScroll); onScroll();
+
+/* ---------- Brief form -> pre-filled email ---------- */
+$("#briefForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const body = `Name: ${f.get("name")}\nCompany: ${f.get("company")}\nWebsite: ${f.get("website")}\nWhat we're launching: ${f.get("what")}\nWhen we need it: ${f.get("when")}`;
+  location.href = `mailto:${site.email}?subject=${encodeURIComponent(`Project brief from ${f.get("name")}${f.get("company") ? `, ${f.get("company")}` : ""}`)}&body=${encodeURIComponent(body)}`;
+});
