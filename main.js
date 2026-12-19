@@ -1,5 +1,5 @@
-import { site } from "./config.js";
-import { projects } from "./projects.js";
+import { site } from "./config.js?v=6";
+import { projects } from "./projects.js?v=6";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -26,10 +26,13 @@ if (site.photoUrl) {
 }
 if (site.showreelUrl) {
   const v = document.createElement("video");
-  Object.assign(v, { src: site.showreelUrl, muted: true, loop: true, playsInline: true, autoplay: true, preload: "none" });
+  Object.assign(v, { src: site.showreelUrl, muted: true, loop: true, playsInline: true, preload: "metadata" });
+  if (site.showreelPoster) v.poster = site.showreelPoster;
+  v.setAttribute("aria-label", "Showreel of motion design work for SaaS brands");
   $(".reel-placeholder").replaceWith(v); $(".reel-label").remove();
   const btn = $("#soundBtn"); btn.hidden = false;
-  btn.onclick = () => { v.muted = !v.muted; btn.textContent = v.muted ? "Sound on" : "Sound off"; v.play(); };
+  btn.onclick = () => { v.muted = !v.muted; btn.textContent = v.muted ? "Sound on" : "Sound off"; v.play().catch(() => {}); };
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.25 }).observe(v);
 }
 
 /* ---------- Split headline words ---------- */
@@ -108,6 +111,7 @@ const coverHTML = (p, i, big = false) => {
     <i class="cb" style="width:55%;height:85%;left:${40 + (i * 9) % 20}%;top:${15 + (i * 5) % 20}%;background:${c2};opacity:.85;--dur:${13 - i * 0.5}s;--mx:-${25 + i * 2}%;--my:${12}%"></i>
     <i class="ctile" style="width:34%;height:44%;left:${14 + (i * 11) % 30}%;top:16%;--tx2:${12 + i}px;--ty2:-16px;--tr:${(i % 2 ? -1 : 1) * 5}deg"></i>
     <i class="ctile" style="width:18%;height:28%;left:${58 + (i * 5) % 18}%;top:${22 + (i * 6) % 18}%;border-radius:50%;--tx2:-14px;--ty2:12px;--tr:0deg;animation-delay:-3s"></i>
+    ${p.poster ? `<img class="poster" src="${p.poster}" alt="" loading="lazy" />` : ""}
     ${p.videoUrl && !big ? `<video src="${p.videoUrl}" muted loop playsinline preload="none"></video>` : ""}
     ${big ? "" : `<span class="watch">Watch the film</span>`}
     <span class="cname">${p.name}</span>
@@ -132,9 +136,11 @@ let lastScroll = 0;
 function openCase(slug) {
   const i = projects.findIndex(p => p.slug === slug); if (i < 0) return closeCase(true);
   const p = projects[i], next = projects[(i + 1) % projects.length];
-  const stills = [0, 1, 2].map(k => coverHTML({ ...p, name: "", hue: [p.hue[(k + 1) % 2], p.hue[k % 2]] }, i + k + 3, true)).join("");
+  const stills = (p.stills && p.stills.length
+    ? p.stills.map(src => `<div class="cover"><img class="poster" src="${src}" alt="A frame from the ${p.name} film" loading="lazy" /></div>`)
+    : [0, 1, 2].map(k => coverHTML({ ...p, name: "", poster: "", hue: [p.hue[(k + 1) % 2], p.hue[k % 2]] }, i + k + 3, true))).join("");
   caseBody.innerHTML = `
-    <div class="case-hero glass">${p.videoUrl ? `<div class="cover"><video src="${p.videoUrl}" controls playsinline style="opacity:1"></video></div>` : coverHTML(p, i, true)}</div>
+    <div class="case-hero glass">${p.videoUrl ? `<div class="cover"><video src="${p.videoUrl}" ${p.poster ? `poster="${p.poster}"` : ""} controls playsinline preload="metadata" style="opacity:1"></video></div>` : coverHTML(p, i, true)}</div>
     <p class="eyebrow" style="margin-top:40px"><span class="dot"></span>${p.tag}</p>
     <h2 class="case-title" id="caseTitle">${p.name}</h2>
     ${p.description ? `<p class="sub" style="max-width:40rem">${p.description}</p>` : ""}
@@ -154,6 +160,7 @@ function openCase(slug) {
 function closeCase(replace) {
   if (caseEl.hidden) return;
   caseEl.classList.remove("open"); document.body.style.overflow = "";
+  $$("video", caseEl).forEach(v => v.pause());
   setTimeout(() => (caseEl.hidden = true), 400);
   document.title = "Ugochukwu Joseph | SaaS Motion Designer and Explainer Videos";
   if (replace !== false && location.hash.startsWith("#/work/")) history.replaceState(null, "", "#work");

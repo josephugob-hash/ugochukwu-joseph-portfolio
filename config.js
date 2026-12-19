@@ -5,7 +5,8 @@ export const site = {
   phoneDisplay: "+234 907 849 6562",
   whatsapp: "https://wa.me/2349078496562",
   linkedin: "https://www.linkedin.com/in/ugochukwu-joseph-bb7bb2269/",
-  showreelUrl: "",      // .mp4 link to your 30-45s reel
+  showreelUrl: "media/showreel.mp4", // your 30-second reel
+  showreelPoster: "media/showreel.jpg",
   yearsExperience: "",  // e.g. "5"
   revisionsIncluded: "",// e.g. "2"
   turnaroundWeeks: "",  // e.g. "2 to 3"
