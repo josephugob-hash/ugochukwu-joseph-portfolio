@@ -543,3 +543,5 @@ section{position:relative}
 .c-mix{--c1:rgba(255,59,48,.4);--c2:rgba(47,123,255,.48)}
 .reason{background:radial-gradient(110% 80% at 0% 0%,var(--t1,rgba(255,59,48,.22)),transparent 60%),linear-gradient(180deg,#121017,#09090e)}
 .reason:nth-child(2){--t1:rgba(255,122,26,.24)}.reason:nth-child(3){--t1:rgba(47,123,255,.26)}.reason:nth-child(4){--t1:rgba(255,59,48,.2)}.reason:nth-child(5){--t1:rgba(47,123,255,.22)}
+
+@media (max-width:600px){.card{min-height:0}.card-top{margin-bottom:30px}}
