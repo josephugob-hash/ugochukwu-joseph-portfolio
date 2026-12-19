@@ -15,23 +15,25 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=7" />
-  <script type="importmap">
-    { "imports": { "three": "./vendor/three.module.min.js" } }
-  </script>
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body class="is-loading">
   <!-- Intro loader -->
   <div class="loader" id="loader" aria-hidden="true">
-    <div class="loader-dot"><span class="loader-mono">UJ</span><i class="sweep"></i></div>
+    <div class="loader-dot"><img class="loader-me" src="assets/joseph.jpg" alt="" /><i class="sweep"></i></div>
   </div>
+
+  <svg class="defs" aria-hidden="true" focusable="false"><defs>
+    <linearGradient id="mgGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF3B30"/><stop offset=".5" stop-color="#FF7A1A"/><stop offset="1" stop-color="#2F7BFF"/></linearGradient>
+    <linearGradient id="mgGradH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF3B30"/><stop offset=".5" stop-color="#FF7A1A"/><stop offset="1" stop-color="#2F7BFF"/></linearGradient>
+  </defs></svg>
 
   <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
   <!-- Nav -->
   <header class="nav" id="nav">
-    <a href="#top" class="nav-mono glass" aria-label="Ugochukwu Joseph, back to top">UJ</a>
+    <a href="#top" class="nav-mono glass" aria-label="Ugochukwu Joseph, back to top"><img src="assets/joseph.jpg" alt="" /></a>
     <nav class="nav-bar glass" aria-label="Main">
       <a href="#work">Work</a>
       <a href="#process">Process</a>
@@ -65,8 +67,22 @@
           <p class="based reveal-up" style="--d:1s"><span class="spark-dot"></span>Based in Lagos, working with SaaS teams in the US, UK and Europe.</p>
         </div>
         <div class="hero-object" id="heroObject">
-          <canvas id="prism" aria-hidden="true"></canvas>
-          <div class="prism-fallback" aria-hidden="true"></div>
+          <div class="mac-stage" id="macStage" aria-hidden="true">
+            <div class="mac-floor"></div>
+            <div class="mac-3d">
+              <div class="orbit" id="orbit"></div>
+              <div class="mac-world">
+                <div class="mac">
+                  <div class="mac-base"><i class="kb"></i><i class="pad"></i><i class="spill"></i></div>
+                  <div class="mac-lid">
+                    <div class="mac-screen"><video id="macVideo" muted loop playsinline preload="metadata" poster="media/showreel.jpg"></video><i class="glare"></i></div>
+                    <i class="cam"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <i class="kf k1"></i><i class="kf k2"></i><i class="kf k3"></i><i class="kf k4"></i>
+          </div>
           <div class="float-chip glass">
             <small>One clear story</small>
             <b>Built to land in 60s.</b>
@@ -78,7 +94,7 @@
 
     <!-- SHOWREEL -->
     <section class="reel shell" id="reel">
-      <h2 class="h2 blur-in">Thirty seconds. That’s all it takes.</h2>
+      <h2 class="h2 pop">Thirty seconds. That’s all it takes.</h2>
       <div class="reel-stage">
         <div class="reel-frame glass" id="reelFrame">
           <div class="reel-inner" id="reelInner">
@@ -91,30 +107,72 @@
           <button class="sound glass" id="soundBtn" hidden>Sound on</button>
         </div>
       </div>
-      <p class="caption">A cut of recent work for SaaS and software brands. Turn the sound on.</p>
+      <p class="caption blur-in">A cut of recent work for SaaS and software brands. Turn the sound on.</p>
     </section>
 
     <!-- SERVICES -->
     <section class="services shell" id="services">
-      <h2 class="h2 blur-in">Motion that sells the product, <span class="grad-text">not just shows it.</span></h2>
+      <h2 class="h2 pop">Motion that sells the product, <span class="grad-text">not just shows it.</span></h2>
       <div class="cards">
-        <article class="card glass tilt grow">
-          <div class="icon i-play" aria-hidden="true"><i></i></div>
+        <article class="card glass tilt grow c-red">
+          <div class="card-top"><div class="mg-tile" aria-hidden="true">
+            <svg class="mg" viewBox="0 0 88 88">
+              <rect x="11" y="10" width="66" height="44" rx="10" class="mg-frame"/>
+              <path d="M38 22.5v19l16-9.5z" fill="url(#mgGrad)"><animateTransform attributeName="transform" type="scale" values="1;1.12;1" additive="sum" dur="1.6s" repeatCount="indefinite"/></path>
+              <line x1="12" y1="70" x2="76" y2="70" class="mg-track"/>
+              <line x1="12" y1="70" x2="12" y2="70" stroke="url(#mgGradH)" stroke-width="3" stroke-linecap="round"><animate attributeName="x2" values="12;76" dur="3.2s" repeatCount="indefinite"/></line>
+              <g class="mg-keys"><rect x="21.5" y="66.5" width="7" height="7" rx="1.5" transform="rotate(45 25 70)"/><rect x="40.5" y="66.5" width="7" height="7" rx="1.5" transform="rotate(45 44 70)"/><rect x="59.5" y="66.5" width="7" height="7" rx="1.5" transform="rotate(45 63 70)"/></g>
+              <g><rect x="-1.25" y="61" width="2.5" height="18" rx="1.25" fill="#fff"/><circle cx="0" cy="61" r="3.2" fill="#FF7A1A"/><animateTransform attributeName="transform" type="translate" values="12 0;76 0" dur="3.2s" repeatCount="indefinite"/></g>
+            </svg>
+          </div><span class="chip">45–90s</span></div>
           <h3>SaaS explainer videos</h3>
           <p>45 to 90 seconds that take a buyer from “what is this?” to “I need this.” Script, voiceover, motion and sound in one place.</p>
         </article>
-        <article class="card glass tilt grow">
-          <div class="icon i-launch" aria-hidden="true"><i></i></div>
+        <article class="card glass tilt grow c-orange">
+          <div class="card-top"><div class="mg-tile" aria-hidden="true">
+            <svg class="mg" viewBox="0 0 88 88">
+              <path d="M14 76H78M14 76V12" class="mg-track"/>
+              <line x1="14" y1="76" x2="42" y2="76" class="mg-handle"/><line x1="78" y1="14" x2="50" y2="14" class="mg-handle"/>
+              <circle cx="42" cy="76" r="3.2" class="mg-knob"/><circle cx="50" cy="14" r="3.2" class="mg-knob"/>
+              <path id="mgEase" d="M14 76C42 76 50 14 78 14" fill="none" stroke="url(#mgGrad)" stroke-width="3.2" stroke-linecap="round"/>
+              <circle r="5.5" fill="#fff" class="mg-dot"><animateMotion dur="2.4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.75;1" calcMode="spline" keySplines=".65 0 .35 1;0 0 1 1"><mpath href="#mgEase"/></animateMotion></circle>
+            </svg>
+          </div><span class="chip">Launch day</span></div>
           <h3>Product launch films</h3>
           <p>Apple-style videos for a new product or a big release, made for your homepage, Product Hunt and LinkedIn.</p>
         </article>
-        <article class="card glass tilt grow">
-          <div class="icon i-ui" aria-hidden="true"><i></i><i></i><i></i></div>
+        <article class="card glass tilt grow c-blue">
+          <div class="card-top"><div class="mg-tile" aria-hidden="true">
+            <svg class="mg" viewBox="0 0 88 88">
+              <rect x="10" y="12" width="68" height="54" rx="11" class="mg-frame"/>
+              <rect x="19" y="23" width="30" height="6" rx="3" fill="rgba(255,255,255,.7)"/><rect x="19" y="34" width="20" height="5" rx="2.5" fill="rgba(255,255,255,.3)"/>
+              <rect x="19" y="47" width="20" height="10" rx="5" fill="rgba(255,255,255,.12)"/>
+              <rect x="48" y="45" width="22" height="13" rx="6.5"><animate attributeName="fill" values="#3a3a46;#3a3a46;#FF7A1A;#FF7A1A;#3a3a46" keyTimes="0;.4;.46;.9;1" dur="3s" repeatCount="indefinite"/></rect>
+              <circle cy="51.5" r="4.6" fill="#fff"><animate attributeName="cx" values="54.5;54.5;63.5;63.5;54.5" keyTimes="0;.4;.48;.9;1" dur="3s" repeatCount="indefinite"/></circle>
+              <circle cx="59" cy="51.5" fill="none" stroke="#fff" stroke-width="1.5"><animate attributeName="r" values="0;0;14;14" keyTimes="0;.4;.62;1" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.9;0;0" keyTimes="0;.4;.62;1" dur="3s" repeatCount="indefinite"/></circle>
+              <g><path d="M0 0v15l4.2-4 3 6.6 2.6-1.2-3-6.4h5.8z" fill="#fff" stroke="#07070B" stroke-width="1"/><animateTransform attributeName="transform" type="translate" values="74 80;60 52;60 52;74 80" keyTimes="0;.36;.7;1" calcMode="spline" keySplines=".6 0 .2 1;0 0 1 1;.6 0 .2 1" dur="3s" repeatCount="indefinite"/></g>
+            </svg>
+          </div><span class="chip">Your real UI</span></div>
           <h3>Feature and UI animation</h3>
           <p>Your real interface rebuilt in glass and depth, so every feature lands in demos, onboarding and sales decks.</p>
         </article>
-        <article class="card glass tilt grow">
-          <div class="icon i-social" aria-hidden="true"><i></i><i></i><i></i></div>
+        <article class="card glass tilt grow c-mix">
+          <div class="card-top"><div class="mg-tile" aria-hidden="true">
+            <svg class="mg" viewBox="0 0 88 88">
+              <rect rx="7" fill="rgba(255,255,255,.06)" stroke="url(#mgGrad)" stroke-width="3">
+                <animate attributeName="width" values="62;62;30;30;46;46;62" keyTimes="0;.25;.33;.58;.66;.92;1" calcMode="spline" keySplines="0 0 1 1;.6 0 .2 1;0 0 1 1;.6 0 .2 1;0 0 1 1;.6 0 .2 1" dur="4.5s" repeatCount="indefinite"/>
+                <animate attributeName="height" values="35;35;52;52;46;46;35" keyTimes="0;.25;.33;.58;.66;.92;1" calcMode="spline" keySplines="0 0 1 1;.6 0 .2 1;0 0 1 1;.6 0 .2 1;0 0 1 1;.6 0 .2 1" dur="4.5s" repeatCount="indefinite"/>
+                <animate attributeName="x" values="13;13;29;29;21;21;13" keyTimes="0;.25;.33;.58;.66;.92;1" calcMode="spline" keySplines="0 0 1 1;.6 0 .2 1;0 0 1 1;.6 0 .2 1;0 0 1 1;.6 0 .2 1" dur="4.5s" repeatCount="indefinite"/>
+                <animate attributeName="y" values="20;20;10;10;13;13;20" keyTimes="0;.25;.33;.58;.66;.92;1" calcMode="spline" keySplines="0 0 1 1;.6 0 .2 1;0 0 1 1;.6 0 .2 1;0 0 1 1;.6 0 .2 1" dur="4.5s" repeatCount="indefinite"/>
+              </rect>
+              <rect x="34" y="44" width="20" height="4" rx="2" fill="#fff" opacity=".8"/>
+              <g class="mg-ratio" text-anchor="middle">
+                <text x="44" y="80">16:9<animate attributeName="opacity" values="1;1;0;0;0;0;1" keyTimes="0;.27;.3;.6;.9;.95;1" dur="4.5s" repeatCount="indefinite"/></text>
+                <text x="44" y="80" opacity="0">9:16<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.3;.34;.6;.64;1" dur="4.5s" repeatCount="indefinite"/></text>
+                <text x="44" y="80" opacity="0">1:1<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.64;.68;.92;.95;1" dur="4.5s" repeatCount="indefinite"/></text>
+              </g>
+            </svg>
+          </div><span class="chip">Every size</span></div>
           <h3>Social ad cuts</h3>
           <p>16:9, 9:16 and 1:1 versions of every film, captioned for sound-off feeds.</p>
         </article>
@@ -124,15 +182,15 @@
     <!-- WORK -->
     <section class="work shell" id="work">
       <div class="section-head">
-        <h2 class="h2 blur-in">Selected work</h2>
-        <p class="sub">Recent films for SaaS and software brands.</p>
+        <h2 class="h2 pop">Selected work</h2>
+        <p class="sub blur-in">Recent films for SaaS and software brands.</p>
       </div>
       <div class="work-grid" id="workGrid"></div>
     </section>
 
     <!-- PROCESS -->
     <section class="process shell" id="process">
-      <h2 class="h2 blur-in">From brief to final cut <span class="grad-text">in five steps.</span></h2>
+      <h2 class="h2 pop">From brief to final cut <span class="grad-text">in five steps.</span></h2>
       <div class="timeline" id="timeline">
         <div class="line"><i id="lineFill"></i></div>
         <ol>
@@ -153,13 +211,13 @@
         <span>Clarity</span><span class="o">Depth</span><span>Story</span><span class="o">Glass</span><span>Motion</span><span class="o">Light</span>
       </div></div>
       <div class="shell">
-        <h2 class="h2 blur-in">Why SaaS teams hire me</h2>
+        <h2 class="h2 pop">Why SaaS teams hire me</h2>
         <div class="reasons">
-          <div class="reason glass grow"><span class="r-num">01</span><h3>I speak software</h3><p>APIs, AI agents, dashboards, workflows. I learn your product before I animate it, so the film is accurate, not just pretty.</p></div>
-          <div class="reason glass grow"><span class="r-num">02</span><h3>Apple-grade craft</h3><p>Liquid glass, real 3D depth, soft light and morphing transitions. The look buyers already trust from the best brands in tech.</p></div>
-          <div class="reason glass grow"><span class="r-num">03</span><h3>Story first</h3><p>Every film follows one clear line: the problem, the shift, your product, the result.</p></div>
-          <div class="reason glass grow"><span class="r-num">04</span><h3>One person, start to finish</h3><p>Script, voice, motion and sound without agency handoffs or agency prices.</p></div>
-          <div class="reason glass grow"><span class="r-num">05</span><h3>Your hours work</h3><p>Lagos is UTC+1, so I overlap the whole UK and European workday and US mornings.</p></div>
+          <div class="reason glass flip"><div class="r-head"><span class="r-icon" aria-hidden="true"><svg class="ri" viewBox="0 0 48 48"><path d="M17 15 8 24l9 9M31 15l9 9-9 9" class="ri-line"/><rect x="22.5" y="16" width="3" height="16" rx="1.5" class="ri-caret"/></svg></span><span class="r-num">01</span></div><h3>I speak software</h3><p>APIs, AI agents, dashboards, workflows. I learn your product before I animate it, so the film is accurate, not just pretty.</p></div>
+          <div class="reason glass flip"><div class="r-head"><span class="r-icon" aria-hidden="true"><svg class="ri" viewBox="0 0 48 48"><g class="ri-spin"><path d="M24 6l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="url(#mgGrad)"/></g><circle cx="38" cy="10" r="2.5" class="ri-twinkle" fill="#fff"/></svg></span><span class="r-num">02</span></div><h3>Apple-grade craft</h3><p>Liquid glass, real 3D depth, soft light and morphing transitions. The look buyers already trust from the best brands in tech.</p></div>
+          <div class="reason glass flip"><div class="r-head"><span class="r-icon" aria-hidden="true"><svg class="ri" viewBox="0 0 48 48"><path d="M8 34C16 34 16 14 24 14s8 20 16 20" class="ri-draw"/><circle cx="8" cy="34" r="3.5" class="ri-node n1"/><circle cx="24" cy="14" r="3.5" class="ri-node n2"/><circle cx="40" cy="34" r="3.5" class="ri-node n3"/></svg></span><span class="r-num">03</span></div><h3>Story first</h3><p>Every film follows one clear line: the problem, the shift, your product, the result.</p></div>
+          <div class="reason glass flip"><div class="r-head"><span class="r-icon" aria-hidden="true"><svg class="ri" viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" class="ri-ring"/><circle cx="24" cy="24" r="15" class="ri-arc"/><circle cx="24" cy="24" r="4" fill="url(#mgGrad)"/></svg></span><span class="r-num">04</span></div><h3>One person, start to finish</h3><p>Script, voice, motion and sound without agency handoffs or agency prices.</p></div>
+          <div class="reason glass flip"><div class="r-head"><span class="r-icon" aria-hidden="true"><svg class="ri" viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" class="ri-ring"/><line x1="24" y1="24" x2="24" y2="14" class="ri-hand h"/><line x1="24" y1="24" x2="33" y2="24" class="ri-hand m"/><circle cx="24" cy="24" r="2.5" fill="#FF7A1A"/></svg></span><span class="r-num">05</span></div><h3>Your hours work</h3><p>Lagos is UTC+1, so I overlap the whole UK and European workday and US mornings.</p></div>
         </div>
 
         <div class="about">
@@ -183,8 +241,8 @@
     <section class="contact" id="contact">
       <div class="aurora rise" aria-hidden="true"><i class="orb red"></i><i class="orb orange"></i><i class="orb blue"></i></div>
       <div class="shell contact-inner">
-        <h2 class="contact-h" id="contactH">Got a product that’s hard to explain? <span class="grad-text">Let’s make it impossible to ignore.</span></h2>
-        <p class="sub" id="contactSub">Tell me what you’re building.</p>
+        <h2 class="contact-h pop" id="contactH">Got a product that’s hard to explain? <span class="grad-text">Let’s make it impossible to ignore.</span></h2>
+        <p class="sub blur-in" id="contactSub">Tell me what you’re building.</p>
         <div class="contact-buttons">
           <a class="cbtn glass grow" data-mail href="#">
             <span class="c-ico"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg></span>
@@ -201,17 +259,23 @@
         </div>
         <p class="tel-line">Prefer a call? <a data-tel href="#">Call +234 907 849 6562</a></p>
 
-        <form class="brief glass grow" id="briefForm">
-          <h3>Send a quick brief</h3>
+        <form class="brief glass grow" id="briefForm" novalidate>
+          <div class="brief-head"><h3>Send a quick brief</h3><span class="brief-badge"><i></i>Goes straight to my inbox</span></div>
           <div class="fields">
-            <label>Name<input name="name" autocomplete="name" required /></label>
+            <label>Your name<input name="name" autocomplete="name" required /></label>
+            <label>Work email<input name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@company.com" required /></label>
             <label>Company<input name="company" autocomplete="organization" /></label>
-            <label>Website<input name="website" type="url" placeholder="https://" /></label>
-            <label>When do you need it?<input name="when" placeholder="e.g. before our March launch" /></label>
-            <label class="wide">What are you launching?<textarea name="what" rows="3" required></textarea></label>
+            <label>Website<input name="website" inputmode="url" autocomplete="url" placeholder="yourcompany.com" /></label>
+            <label class="wide">What are you launching, or what do you need?<textarea name="what" rows="4" placeholder="e.g. a 60-second explainer for our new AI feature" required></textarea></label>
+            <label class="hp" aria-hidden="true">Leave this empty<input name="_honey" tabindex="-1" autocomplete="off" /></label>
           </div>
-          <button class="pill-primary" type="submit">Send it over <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
-          <p class="form-note">Opens your email app with the brief filled in.</p>
+          <button class="pill-primary" type="submit" id="briefSend"><span>Send it over</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
+          <p class="form-note" id="formNote" role="status">I read every brief myself and reply from my own inbox.</p>
+          <div class="brief-done" id="briefDone" hidden>
+            <div class="done-tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+            <h3>Brief received.</h3>
+            <p>Thanks. It’s in my inbox now, and I’ll reply to the email you gave.</p>
+          </div>
         </form>
       </div>
       <footer class="footer shell">
@@ -230,6 +294,6 @@
     </div>
   </div>
 
-  <script type="module" src="main.js?v=7"></script>
+  <script type="module" src="main.js?v=8"></script>
 </body>
 </html>

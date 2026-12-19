@@ -1,5 +1,5 @@
-import { site } from "./config.js?v=7";
-import { projects } from "./projects.js?v=7";
+import { site } from "./config.js?v=8";
+import { projects } from "./projects.js?v=8";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -40,21 +40,37 @@ $$("[data-words]").forEach(el => {
   const words = el.textContent.split(" ");
   el.innerHTML = words.map((w, i) => `<span class="word" style="--wd:${(0.12 + i * 0.07).toFixed(2)}s">${w}</span>`).join(" ");
 });
+/* ---------- Pop-in headings: every word springs up as the heading scrolls in ---------- */
 const contactH = $("#contactH");
-(function splitContact() {
+$$(".pop").forEach(h => {
   let i = 0;
-  const wrap = node => {
+  const wrap = (node, grad) => {
     if (node.nodeType === 3) {
       const frag = document.createDocumentFragment();
       node.textContent.split(/(\s+)/).forEach(part => {
         if (!part.trim()) { frag.append(part); return; }
-        const s = document.createElement("span"); s.className = "w"; s.style.setProperty("--wd", `${i++ * 0.09}s`); s.textContent = part; frag.append(s);
+        const w = document.createElement("span"); w.className = grad ? "pw g" : "pw";
+        w.style.setProperty("--wd", `${(i++ * 0.075).toFixed(3)}s`); w.textContent = part; frag.append(w);
       });
       node.replaceWith(frag);
-    } else [...node.childNodes].forEach(wrap);
+    } else {
+      const g = grad || (node.classList && node.classList.contains("grad-text"));
+      [...node.childNodes].forEach(n => wrap(n, g));
+    }
   };
-  [...contactH.childNodes].forEach(wrap);
-})();
+  [...h.childNodes].forEach(n => wrap(n, false));
+});
+// one continuous gradient across the coloured words of a heading
+function paintGradWords() {
+  $$(".pop").forEach(h => {
+    const g = $$(".pw.g", h); if (!g.length) return;
+    const width = h.getBoundingClientRect().width;
+    g.forEach(w => { w.style.backgroundSize = `${width}px 100%`; w.style.backgroundPosition = `${-w.offsetLeft}px 0`; });
+  });
+}
+paintGradWords();
+if (document.fonts) document.fonts.ready.then(paintGradWords);
+addEventListener("resize", paintGradWords);
 
 /* ---------- Loader ---------- */
 const loader = $("#loader");
@@ -66,11 +82,40 @@ const startPage = () => {
 if (seen || reduced) { loader.style.transition = "none"; startPage(); }
 else { sessionStorage.setItem("uj-intro", "1"); setTimeout(startPage, 1650); }
 
-/* ---------- 3D prism (lazy) ---------- */
-const prism = $("#prism");
-import("./scene.js").then(m => m.startScene(prism, { reduced })).then(ok => {
-  if (ok) { prism.classList.add("on"); $("#heroObject").classList.add("webgl"); }
-}).catch(() => {});
+/* ---------- Hero: floating glass MacBook with clips orbiting it ---------- */
+const stage = $("#macStage"), orbit = $("#orbit"), macVideo = $("#macVideo");
+const small = matchMedia("(max-width: 700px)").matches;
+const clipSet = [
+  { slug: "remanence", video: true, glow: "rgba(255,170,90,.7)" },
+  { slug: "pretxt", glow: "rgba(47,123,255,.8)" },
+  { slug: "mtivity", video: true, glow: "rgba(47,123,255,.8)" },
+  { slug: "dealer-teamwork", glow: "rgba(255,59,48,.8)" },
+  { slug: "qasource", video: true, glow: "rgba(120,220,190,.7)" },
+  { slug: "brisqq", glow: "rgba(255,122,26,.8)" },
+  { slug: "wenthura", video: true, glow: "rgba(255,170,90,.7)" },
+  { slug: "social27", video: true, glow: "rgba(143,211,255,.8)" },
+];
+const clips = small ? [clipSet[0], clipSet[2], clipSet[3], clipSet[7], clipSet[4]] : clipSet;
+orbit.innerHTML = clips.map((c, i) => {
+  const a = (360 / clips.length) * i;
+  const media = c.video && !reduced
+    ? `<video src="media/orbit/${c.slug}.mp4" poster="media/orbit/${c.slug}.jpg" muted loop playsinline preload="none"></video>`
+    : `<img src="media/orbit/${c.slug}.jpg" alt="" loading="lazy" />`;
+  return `<div class="clip" style="--a:${a}deg"><div class="clip-face" style="--glow:${c.glow};--cd:${(2.6 + (i % 3) * 0.5).toFixed(1)}s">${media}<span class="rec"><i></i>${c.video ? "PLAY" : "4K"}</span><span class="bar"></span></div></div>`;
+}).join("");
+function sizeMac() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  const mw = Math.round(Math.min(440, w * (small ? 0.6 : 0.66), h * 0.72));
+  const r = Math.round(mw * (small ? 0.8 : 0.92));
+  stage.style.setProperty("--mw", `${mw}px`);
+  stage.style.setProperty("--r", `${r}px`);
+}
+sizeMac(); addEventListener("resize", sizeMac);
+if (site.showreelUrl) macVideo.src = site.showreelUrl;
+const heroVideos = () => [macVideo, ...$$("video", orbit)];
+new IntersectionObserver(([e]) => {
+  heroVideos().forEach(v => { if (e.isIntersecting && !reduced) v.play().catch(() => {}); else v.pause(); });
+}, { threshold: 0.05 }).observe(stage);
 
 /* ---------- Cursor glow ---------- */
 const glow = $("#cursorGlow");
@@ -185,7 +230,11 @@ const navLinks = $$(".nav-bar a");
 const io = new IntersectionObserver(entries => entries.forEach(e => {
   if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
 }), { threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
-$$(".blur-in").forEach(el => io.observe(el));
+$$(".blur-in, .flip").forEach(el => io.observe(el));
+const popIO = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add("in"); popIO.unobserve(e.target); }
+}), { threshold: 0.35, rootMargin: "0px 0px -6% 0px" });
+$$(".pop").forEach(el => popIO.observe(el));
 // Panels that grow from a dot are clipped while hidden, which hides them from IntersectionObserver,
 // so they are revealed from their box position on scroll instead.
 let pendingGrow = $$(".grow");
@@ -199,7 +248,7 @@ function revealGrow() {
     return true;
   });
 }
-const contactIO = new IntersectionObserver(([e]) => { if (e.isIntersecting) { $("#contact").classList.add("in"); contactH.classList.add("typed"); contactIO.disconnect(); } }, { threshold: 0.25 });
+const contactIO = new IntersectionObserver(([e]) => { if (e.isIntersecting) { $("#contact").classList.add("in"); contactIO.disconnect(); } }, { threshold: 0.25 });
 contactIO.observe(contactH);
 
 /* ---------- Tilt cards ---------- */
@@ -255,10 +304,38 @@ function onScroll() {
 addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 addEventListener("resize", onScroll); onScroll();
 
-/* ---------- Brief form -> pre-filled email ---------- */
-$("#briefForm").addEventListener("submit", e => {
+/* ---------- Brief form -> straight to Joseph's inbox (FormSubmit), email app as a fallback ---------- */
+const form = $("#briefForm"), note = $("#formNote"), sendBtn = $("#briefSend");
+const val = n => (form.elements[n].value || "").trim();
+const briefText = () => `Name: ${val("name")}\nWork email: ${val("email")}\nCompany: ${val("company")}\nWebsite: ${val("website")}\n\nWhat they're launching / need:\n${val("what")}`;
+const briefSubject = () => `New brief from ${val("name")}${val("company") ? `, ${val("company")}` : ""}`;
+function openMailFallback() {
+  location.href = `mailto:${site.email}?subject=${encodeURIComponent(briefSubject())}&body=${encodeURIComponent(briefText())}`;
+}
+form.addEventListener("input", e => e.target.classList.remove("bad"));
+form.addEventListener("submit", async e => {
   e.preventDefault();
-  const f = new FormData(e.target);
-  const body = `Name: ${f.get("name")}\nCompany: ${f.get("company")}\nWebsite: ${f.get("website")}\nWhat we're launching: ${f.get("what")}\nWhen we need it: ${f.get("when")}`;
-  location.href = `mailto:${site.email}?subject=${encodeURIComponent(`Project brief from ${f.get("name")}${f.get("company") ? `, ${f.get("company")}` : ""}`)}&body=${encodeURIComponent(body)}`;
+  if (val("_honey")) return; // bots fill hidden fields
+  const missing = ["name", "email", "what"].filter(n => !val(n) || !form.elements[n].checkValidity());
+  missing.forEach(n => form.elements[n].classList.add("bad"));
+  if (missing.length) { note.textContent = "Please add your name, a work email and what you need."; form.elements[missing[0]].focus(); return; }
+  form.classList.add("sending"); sendBtn.querySelector("span").textContent = "Sending…"; note.textContent = "";
+  try {
+    const res = await fetch(`https://formsubmit.co/ajax/${site.formEmail || site.email}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        _subject: briefSubject(), _template: "table", _replyto: val("email"), _captcha: "false",
+        Name: val("name"), "Work email": val("email"), email: val("email"), Company: val("company"), Website: val("website"),
+        "What they're launching / need": val("what"),
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || String(data.success) !== "true") throw new Error(data.message || "not sent");
+    form.classList.remove("sending"); form.classList.add("sent"); $("#briefDone").hidden = false;
+  } catch (err) {
+    form.classList.remove("sending"); sendBtn.querySelector("span").textContent = "Send it over";
+    note.innerHTML = `That didn’t go through, so your email app is opening with the brief filled in. You can also write to <a href="mailto:${site.email}">${site.email}</a>.`;
+    openMailFallback();
+  }
 });
