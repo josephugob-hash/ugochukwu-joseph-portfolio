@@ -67,7 +67,8 @@ else { sessionStorage.setItem("uj-intro", "1"); setTimeout(startPage, 1650); }
 const prism = $("#prism");
 import("./scene.js").then(m => m.startScene(prism, { reduced })).then(ok => {
   if (ok) { prism.classList.add("on"); $("#heroObject").classList.add("webgl"); }
-}).catch(() => {});
+  else document.title += " [3D:off]";
+}).catch(err => { document.title += " [3D:err " + (err && err.message || err) + "]"; });
 
 /* ---------- Cursor glow ---------- */
 const glow = $("#cursorGlow");

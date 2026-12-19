@@ -6,7 +6,7 @@ export async function startScene(canvas, { reduced = false } = {}) {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  } catch { return false; }
+  } catch (e) { document.title += " [gl:" + e.message.slice(0,60) + "]"; return false; }
   if (!renderer.getContext()) return false;
 
   const small = innerWidth < 900;
