@@ -1,5 +1,5 @@
-import { site } from "./config.js?v=13";
-import { projects } from "./projects.js?v=13";
+import { site } from "./config.js?v=12";
+import { projects } from "./projects.js?v=12";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -26,7 +26,7 @@ if (site.photoUrl) {
 }
 if (site.showreelUrl) {
   const v = document.createElement("video");
-  Object.assign(v, { src: site.showreelUrl, muted: true, loop: true, playsInline: true, preload: "none" });
+  Object.assign(v, { src: site.showreelUrl, muted: true, loop: true, playsInline: true, preload: "metadata" });
   if (site.showreelPoster) v.poster = site.showreelPoster;
   v.setAttribute("aria-label", "Showreel of motion design work for SaaS brands");
   $(".reel-placeholder").replaceWith(v); $(".reel-label").remove();
@@ -86,8 +86,6 @@ else { sessionStorage.setItem("uj-intro", "1"); setTimeout(startPage, 1650); }
 /* ---------- Hero: floating glass MacBook with clips orbiting it ---------- */
 const stage = $("#macStage"), orbit = $("#orbit"), macVideo = $("#macVideo");
 const small = matchMedia("(max-width: 700px)").matches;
-const conn = navigator.connection || {};
-const lite = !!conn.saveData || /(^|-)2g|3g/.test(conn.effectiveType || "");
 const clipSet = [
   { slug: "remanence", video: true, glow: "rgba(255,170,90,.7)" },
   { slug: "pretxt", glow: "rgba(47,123,255,.8)" },
@@ -101,7 +99,7 @@ const clipSet = [
 const clips = small ? [clipSet[0], clipSet[2], clipSet[3], clipSet[7], clipSet[4]] : clipSet;
 orbit.innerHTML = clips.map((c, i) => {
   const a = (360 / clips.length) * i;
-  const media = c.video && !reduced && !small && !lite
+  const media = c.video && !reduced
     ? `<video src="media/orbit/${c.slug}.mp4" poster="media/orbit/${c.slug}.jpg" muted loop playsinline preload="none"></video>`
     : `<img src="media/orbit/${c.slug}.jpg" alt="" loading="lazy" />`;
   return `<div class="clip" style="--a:${a}deg"><div class="clip-face" style="--glow:${c.glow};--cd:${(2.6 + (i % 3) * 0.5).toFixed(1)}s">${media}<span class="rec"><i></i>${c.video ? "PLAY" : "4K"}</span><span class="bar"></span></div></div>`;
@@ -114,11 +112,10 @@ function sizeMac() {
   stage.style.setProperty("--r", `${r}px`);
 }
 sizeMac(); addEventListener("resize", sizeMac);
-const startMac = () => { if (!lite && !reduced) { macVideo.src = "media/showreel-sm.mp4"; macVideo.play().catch(() => {}); } };
-if (document.readyState === "complete") setTimeout(startMac, 600); else addEventListener("load", () => setTimeout(startMac, 600), { once: true });
+if (site.showreelUrl) macVideo.src = site.showreelUrl;
 const heroVideos = () => [macVideo, ...$$("video", orbit)];
 new IntersectionObserver(([e]) => {
-  heroVideos().forEach(v => { if (!v.getAttribute("src")) return; if (e.isIntersecting && !reduced) v.play().catch(() => {}); else v.pause(); });
+  heroVideos().forEach(v => { if (e.isIntersecting && !reduced) v.play().catch(() => {}); else v.pause(); });
 }, { threshold: 0.05 }).observe(stage);
 
 /* ---------- Cursor glow ---------- */
