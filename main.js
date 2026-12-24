@@ -1,5 +1,5 @@
-import { site } from "./config.js?v=20";
-import { projects } from "./projects.js?v=20";
+import { site } from "./config.js?v=21";
+import { projects } from "./projects.js?v=21";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -392,8 +392,10 @@ new IntersectionObserver(([e], o) => {
   const l = document.createElement("link"); l.rel = "preconnect"; l.href = "https://formsubmit.co"; document.head.append(l);
 }, { rootMargin: "600px" }).observe(form);
 
+// FormSubmit can take a while to answer even though the mail is already on its way,
+// so wait long, read any 200 as sent, and never resend on our own (that made double briefs).
 async function postBrief() {
-  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 20000);
+  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 45000);
   try {
     const res = await fetch(endpoint, {
       method: "POST", signal: ctrl.signal,
@@ -405,9 +407,33 @@ async function postBrief() {
       }),
     });
     const data = await res.json().catch(() => ({}));
-    return res.ok && String(data.success) === "true";
+    if (res.ok && String(data.success) !== "false") return "sent";
+    return "failed";
+  } catch (err) {
+    // the request left the browser but no answer came back in time: most likely delivered
+    return err && err.name === "AbortError" ? "unsure" : "failed";
   } finally { clearTimeout(timer); }
 }
+
+/* ---------- "Request sent" pop-up ---------- */
+const modal = $("#sentModal");
+let lastFocus = null;
+function openSent(name, email) {
+  $("#sentName").textContent = name ? `, ${name.split(/\s+/)[0]}` : "";
+  $("#sentEmail").textContent = email || "your email";
+  lastFocus = document.activeElement;
+  modal.hidden = false; modal.classList.remove("closing"); document.body.classList.add("modal-open");
+  setTimeout(() => $(".sm-ok", modal).focus({ preventScroll: true }), 50);
+}
+function closeSent() {
+  if (modal.hidden || modal.classList.contains("closing")) return;
+  modal.classList.add("closing");
+  setTimeout(() => { modal.hidden = true; modal.classList.remove("closing"); document.body.classList.remove("modal-open"); lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true }); }, reduced ? 0 : 340);
+}
+$$("[data-close]", modal).forEach(b => b.addEventListener("click", closeSent));
+addEventListener("keydown", e => { if (e.key === "Escape") closeSent(); });
+// preview: add #sent to the page address to see the pop-up without sending anything
+if (location.hash === "#sent") openSent("Joseph", "you@example.com");
 
 form.addEventListener("input", e => e.target.classList.remove("bad"));
 form.addEventListener("submit", async e => {
@@ -418,14 +444,16 @@ form.addEventListener("submit", async e => {
   missing.forEach(n => form.elements[n].classList.add("bad"));
   if (missing.length) { note.textContent = "Please add your name, your email and what you need."; form.elements[missing[0]].focus(); return; }
   form.classList.add("sending"); sendLabel.textContent = "Sending…"; note.textContent = "Sending your brief…";
-  let ok = false;
-  try { ok = await postBrief(); } catch { ok = false; }
-  if (!ok) { try { ok = await postBrief(); } catch { ok = false; } } // one quick retry
+  let result = "failed";
+  try { result = await postBrief(); } catch { result = "failed"; }
   form.classList.remove("sending");
-  if (ok) {
-    form.classList.add("sent"); $("#briefDone").hidden = false; sendLabel.textContent = "Sent";
-  } else {
+  if (result === "failed") {
     sendLabel.textContent = "Try again";
     note.innerHTML = `It didn’t send just now. Tap <b>Try again</b>, or <a href="${mailBackup()}">email it to me instead</a>.`;
+    return;
   }
+  const who = val("name"), mail = val("email");
+  openSent(who, mail);
+  form.reset(); sendLabel.textContent = "Send it over";
+  note.textContent = result === "sent" ? "Sent. Thanks, I’ll reply by email." : "Your brief is on its way. I’ll reply by email.";
 });

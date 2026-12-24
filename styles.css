@@ -633,3 +633,44 @@ section{position:relative}
 .brief.sending #briefSend{opacity:.85;pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 .form-note a{color:var(--paper);text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- Brief sent pop-up ---------- */
+.sent-modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px}
+.sent-modal[hidden]{display:none}
+.sm-backdrop{position:absolute;inset:0;background:rgba(5,5,10,.62);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);animation:smFade .45s var(--ease) both}
+.sm-card{position:relative;width:min(440px,100%);padding:44px 34px 30px;border-radius:34px;text-align:center;
+  background:radial-gradient(120% 80% at 50% 0%,rgba(255,90,40,.22),transparent 60%),radial-gradient(90% 70% at 100% 100%,rgba(47,123,255,.2),transparent 60%),linear-gradient(160deg,rgba(28,28,38,.92),rgba(12,12,18,.94));
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),0 40px 90px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08);
+  animation:smPop .7s var(--spring) both}
+.sent-modal.closing .sm-card{animation:smOut .35s var(--ease) both}.sent-modal.closing .sm-backdrop{animation:smFade .35s var(--ease) reverse both}
+@keyframes smFade{from{opacity:0}}
+@keyframes smPop{from{opacity:0;transform:translateY(40px) scale(.86) rotateX(18deg);filter:blur(8px)}}
+@keyframes smOut{to{opacity:0;transform:translateY(20px) scale(.94);filter:blur(6px)}}
+.sm-x{position:absolute;right:16px;top:16px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:rgba(255,255,255,.8);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);transition:background .3s,transform .4s var(--spring)}
+.sm-x:hover{background:rgba(255,255,255,.16);transform:rotate(90deg)}
+.sm-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.sm-orb{position:relative;width:92px;height:92px;margin:0 auto 22px;display:grid;place-items:center}
+.sm-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 200deg,#FF3B30,#FF7A1A,#2F7BFF,#8FD3FF,#FF3B30);animation:smSpin 4s linear infinite,smGrow .8s var(--spring) .15s both;box-shadow:0 0 40px rgba(255,90,40,.55),0 0 60px rgba(47,123,255,.35)}
+.sm-ring::after{content:"";position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.22),rgba(20,20,28,.96) 60%);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+@keyframes smSpin{to{transform:rotate(1turn)}}
+@keyframes smGrow{from{transform:scale(.2);opacity:0}}
+.sm-tick{position:relative;width:52px;height:52px}
+.sm-tick path{fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:smDraw .6s var(--ease) .55s forwards;filter:drop-shadow(0 2px 8px rgba(255,255,255,.5))}
+@keyframes smDraw{to{stroke-dashoffset:0}}
+.sm-spark{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;opacity:0;animation:smBurst .9s var(--ease) .6s both}
+.s1{background:#FF3B30;--tx:-62px;--ty:-34px}.s2{background:#FF7A1A;--tx:58px;--ty:-44px}.s3{background:#2F7BFF;--tx:66px;--ty:30px}
+.s4{background:#8FD3FF;--tx:-56px;--ty:40px;width:6px;height:6px}.s5{background:#FF7A1A;--tx:4px;--ty:-70px;width:5px;height:5px}.s6{background:#FF3B30;--tx:-8px;--ty:68px;width:6px;height:6px}
+@keyframes smBurst{0%{opacity:1;transform:translate(0,0) scale(.4)}70%{opacity:1}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(1)}}
+.sm-eye{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:12px}
+.sm-eye .live{background:#34C759;box-shadow:0 0 0 0 rgba(52,199,89,.7);animation:pulseG 2s infinite}
+@keyframes pulseG{70%{box-shadow:0 0 0 10px rgba(52,199,89,0)}100%{box-shadow:0 0 0 0 rgba(52,199,89,0)}}
+.sm-title{font:700 clamp(26px,6vw,32px)/1.08 var(--display);letter-spacing:-.04em;margin:0 0 14px}
+.sm-title .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sm-text{color:var(--mist);font-size:15.5px;line-height:1.6;margin:0 auto 26px;max-width:32ch}
+.sm-text b{color:#fff;font-weight:600;word-break:break-all}
+.sm-ok{min-width:160px;justify-content:center}
+.sm-eye,.sm-title,.sm-text,.sm-ok{animation:smRise .7s var(--ease) both}
+.sm-eye{animation-delay:.35s}.sm-title{animation-delay:.45s}.sm-text{animation-delay:.55s}.sm-ok{animation-delay:.65s}
+@keyframes smRise{from{opacity:0;transform:translateY(14px);filter:blur(6px)}}
+body.modal-open{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.sm-card,.sm-backdrop,.sm-ring,.sm-spark,.sm-eye,.sm-title,.sm-text,.sm-ok{animation:none}.sm-tick path{animation:none;stroke-dashoffset:0}}

@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20" />
+  <link rel="stylesheet" href="styles.css?v=21" />
 </head>
 <body class="is-loading">
   <!-- Intro loader -->
@@ -300,6 +300,23 @@
       </footer>
     </section>
   </main>
+    <!-- Brief sent pop-up -->
+    <div class="sent-modal" id="sentModal" role="dialog" aria-modal="true" aria-labelledby="sentTitle" aria-describedby="sentText" hidden>
+      <div class="sm-backdrop" data-close></div>
+      <div class="sm-card glass">
+        <button class="sm-x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <div class="sm-orb" aria-hidden="true">
+          <i class="sm-ring"></i>
+          <svg class="sm-tick" viewBox="0 0 52 52"><path d="M15 27.5l7.5 7.5L38 18.5" pathLength="1"/></svg>
+          <span class="sm-spark s1"></span><span class="sm-spark s2"></span><span class="sm-spark s3"></span><span class="sm-spark s4"></span><span class="sm-spark s5"></span><span class="sm-spark s6"></span>
+        </div>
+        <p class="sm-eye"><span class="live"></span>Request sent</p>
+        <h3 class="sm-title" id="sentTitle">Your request has been <span class="grad-text">sent successfully.</span></h3>
+        <p class="sm-text" id="sentText">Thanks<span id="sentName"></span>. Your brief is in my inbox, and I’ll reply to <b id="sentEmail">your email</b> personally.</p>
+        <button class="pill-primary sm-ok" type="button" data-close><span>Done</span></button>
+      </div>
+    </div>
+
 
   <!-- Case page overlay -->
   <div class="case" id="case" hidden aria-modal="true" role="dialog" aria-labelledby="caseTitle">
@@ -310,6 +327,6 @@
     </div>
   </div>
 
-  <script type="module" src="main.js?v=20"></script>
+  <script type="module" src="main.js?v=21"></script>
 </body>
 </html>
