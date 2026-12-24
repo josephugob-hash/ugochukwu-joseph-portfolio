@@ -1,5 +1,5 @@
-import { site } from "./config.js?v=15";
-import { projects } from "./projects.js?v=15";
+import { site } from "./config.js?v=16";
+import { projects } from "./projects.js?v=16";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -43,7 +43,7 @@ if (site.showreelUrl) {
   // chapter chips and ticks
   const chips = chs.map((c, i) => {
     const b = document.createElement("button");
-    b.className = "chip"; b.setAttribute("role", "listitem");
+    b.className = "rchip"; b.setAttribute("role", "listitem");
     b.innerHTML = `<img src="media/reel/ch${i}.jpg" alt="" loading="lazy"><b>${c.name}</b><small>${fmt(c.at)}</small><i class="cp"></i>`;
     b.onclick = () => { seek(c.at + 0.05); play(); wake(); };
     strip.append(b); return b;

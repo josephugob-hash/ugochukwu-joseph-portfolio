@@ -215,14 +215,14 @@ section{position:relative}
 .reel-strip-wrap{width:100%;margin-top:22px;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
 .reel-strip{display:flex;gap:10px;overflow-x:auto;padding:10px 4%;scroll-snap-type:x proximity;scrollbar-width:none;scroll-behavior:smooth}
 .reel-strip::-webkit-scrollbar{display:none}
-.chip{flex:none;width:156px;scroll-snap-align:center;position:relative;padding:6px 6px 10px;border-radius:18px;text-align:left;color:var(--paper);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);transition:transform .5s var(--spring),background .4s,border-color .4s,box-shadow .4s}
-.chip img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;opacity:.62;filter:saturate(.7);transition:opacity .4s,filter .4s}
-.chip b{display:block;margin:8px 4px 0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip small{display:block;margin:1px 4px 0;font-size:11px;color:var(--mist);font-variant-numeric:tabular-nums}
-.chip .cp{position:absolute;left:10px;right:10px;bottom:4px;height:2px;border-radius:2px;background:var(--grad);transform-origin:0 50%;transform:scaleX(0)}
-.chip:hover{transform:translateY(-3px)}.chip:hover img{opacity:.9}
-.chip.on{background:rgba(255,255,255,.09);border-color:rgba(255,122,26,.55);box-shadow:0 14px 34px -14px rgba(255,59,48,.65),0 0 0 1px rgba(47,123,255,.25) inset;transform:translateY(-4px)}
-.chip.on img{opacity:1;filter:none}
+.rchip{flex:none;width:156px;scroll-snap-align:center;position:relative;padding:6px 6px 10px;border-radius:18px;text-align:left;color:var(--paper);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);transition:transform .5s var(--spring),background .4s,border-color .4s,box-shadow .4s}
+.rchip img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;opacity:.62;filter:saturate(.7);transition:opacity .4s,filter .4s}
+.rchip b{display:block;margin:8px 4px 0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rchip small{display:block;margin:1px 4px 0;font-size:11px;color:var(--mist);font-variant-numeric:tabular-nums}
+.rchip .cp{position:absolute;left:10px;right:10px;bottom:4px;height:2px;border-radius:2px;background:var(--grad);transform-origin:0 50%;transform:scaleX(0)}
+.rchip:hover{transform:translateY(-3px)}.rchip:hover img{opacity:.9}
+.rchip.on{background:rgba(255,255,255,.09);border-color:rgba(255,122,26,.55);box-shadow:0 14px 34px -14px rgba(255,59,48,.65),0 0 0 1px rgba(47,123,255,.25) inset;transform:translateY(-4px)}
+.rchip.on img{opacity:1;filter:none}
 :fullscreen .reel-inner,.reel-inner:fullscreen{border-radius:0}
 @media (max-width:600px){
   .reel-now{left:10px;top:10px;padding:6px 10px;font-size:11px}.now-k{display:none}
@@ -231,7 +231,7 @@ section{position:relative}
   .hud-time{min-width:0;font-size:11px}
   #reelFull{display:none}
   .reel-big{height:50px;font-size:14px;padding:0 18px 0 14px}.reel-big svg{width:26px;height:26px}
-  .chip{width:122px}
+  .rchip{width:122px}
 }
 /* ---------- end showreel v3 ---------- */
 
