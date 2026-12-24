@@ -1,5 +1,5 @@
-import { site } from "./config.js?v=14";
-import { projects } from "./projects.js?v=14";
+import { site } from "./config.js?v=15";
+import { projects } from "./projects.js?v=15";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -30,9 +30,63 @@ if (site.showreelUrl) {
   if (site.showreelPoster) v.poster = site.showreelPoster;
   v.setAttribute("aria-label", "Showreel of motion design work for SaaS brands");
   $(".reel-placeholder").replaceWith(v); $(".reel-label").remove();
-  const btn = $("#soundBtn"); btn.hidden = false;
-  btn.onclick = () => { v.muted = !v.muted; btn.textContent = v.muted ? "Sound on" : "Sound off"; v.play().catch(() => {}); };
-  new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.25 }).observe(v);
+  const inner = $("#reelInner"), hud = $("#reelHud"), big = $("#reelBig"), now = $("#reelNow"), nowName = $("#reelNowName");
+  const playBtn = $("#reelPlay"), snd = $("#soundBtn"), full = $("#reelFull"), bar = $("#reelBar"), fill = $("#reelFill"), time = $("#reelTime"), strip = $("#reelStrip"), ticks = $("#reelTicks");
+  const chs = site.showreelChapters || [];
+  hud.hidden = false; big.hidden = false; if (chs.length) now.hidden = false;
+  const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  let userPaused = false, cur = -1, stripSeen = false, dragging = false;
+  const setSound = on => { v.muted = !on; snd.classList.toggle("on", on); snd.setAttribute("aria-label", on ? "Turn sound off" : "Turn sound on"); };
+  const play = () => { userPaused = false; v.play().catch(() => {}); };
+  const pause = () => { userPaused = true; v.pause(); };
+  const seek = t => { v.currentTime = Math.max(0, Math.min(t, (v.duration || 32) - 0.05)); };
+  // chapter chips and ticks
+  const chips = chs.map((c, i) => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.setAttribute("role", "listitem");
+    b.innerHTML = `<img src="media/reel/ch${i}.jpg" alt="" loading="lazy"><b>${c.name}</b><small>${fmt(c.at)}</small><i class="cp"></i>`;
+    b.onclick = () => { seek(c.at + 0.05); play(); wake(); };
+    strip.append(b); return b;
+  });
+  const placeTicks = () => { const d = v.duration; if (!d) return; ticks.innerHTML = chs.slice(1).map(c => `<i style="left:${(c.at / d * 100).toFixed(2)}%"></i>`).join(""); };
+  v.addEventListener("loadedmetadata", () => { placeTicks(); time.textContent = `0:00 / ${fmt(v.duration)}`; });
+  if (v.readyState >= 1) placeTicks();
+  new IntersectionObserver(([e]) => { stripSeen = e.isIntersecting; }, { threshold: 0.4 }).observe(strip);
+  const tick = () => {
+    const d = v.duration || 0, t = v.currentTime || 0;
+    if (d) { fill.style.transform = `scaleX(${t / d})`; bar.setAttribute("aria-valuenow", Math.round(t / d * 100)); time.textContent = `${fmt(t)} / ${fmt(d)}`; }
+    let k = 0; for (let i = 0; i < chs.length; i++) if (t >= chs[i].at - 0.15) k = i;
+    if (chs.length) {
+      const next = (chs[k + 1] ? chs[k + 1].at : d) || t + 1, p = Math.min(1, Math.max(0, (t - chs[k].at) / (next - chs[k].at)));
+      chips[k].querySelector(".cp").style.transform = `scaleX(${p})`;
+      if (k !== cur) {
+        if (chips[cur]) { chips[cur].classList.remove("on"); chips[cur].querySelector(".cp").style.transform = "scaleX(0)"; }
+        chips[k].classList.add("on"); cur = k;
+        nowName.textContent = chs[k].name; nowName.classList.remove("swap"); void nowName.offsetWidth; nowName.classList.add("swap");
+        if (stripSeen && !strip.matches(":hover")) strip.scrollTo({ left: chips[k].offsetLeft - strip.clientWidth / 2 + chips[k].offsetWidth / 2, behavior: reduced ? "auto" : "smooth" });
+      }
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  // controls
+  v.addEventListener("play", () => playBtn.classList.remove("paused"));
+  v.addEventListener("pause", () => playBtn.classList.add("paused"));
+  playBtn.onclick = () => { (v.paused ? play : pause)(); wake(); playBtn.setAttribute("aria-label", v.paused ? "Play" : "Pause"); };
+  v.onclick = () => { if (!big.classList.contains("gone")) return start(); (v.paused ? play : pause)(); wake(); };
+  const start = () => { setSound(true); seek(0); play(); big.classList.add("gone"); wake(); };
+  big.onclick = start;
+  snd.onclick = () => { setSound(v.muted); big.classList.add("gone"); play(); wake(); };
+  full.onclick = () => { const el = inner; if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); };
+  const posFrom = x => { const r = bar.getBoundingClientRect(); return Math.min(1, Math.max(0, (x - r.left) / r.width)) * (v.duration || 0); };
+  bar.addEventListener("pointerdown", e => { dragging = true; bar.setPointerCapture(e.pointerId); seek(posFrom(e.clientX)); wake(); });
+  bar.addEventListener("pointermove", e => { if (dragging) seek(posFrom(e.clientX)); });
+  bar.addEventListener("pointerup", () => { dragging = false; });
+  bar.addEventListener("keydown", e => { if (e.key === "ArrowRight") seek(v.currentTime + 2); if (e.key === "ArrowLeft") seek(v.currentTime - 2); });
+  // hide the controls after a moment of stillness
+  let idleT; const wake = () => { inner.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(() => { if (!v.paused && !dragging) inner.classList.add("idle"); }, 2600); };
+  inner.addEventListener("pointermove", wake); inner.addEventListener("touchstart", wake, { passive: true }); wake();
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!userPaused) v.play().catch(() => {}); } else v.pause(); }, { threshold: 0.25 }).observe(v);
 }
 
 /* ---------- Split headline words ---------- */

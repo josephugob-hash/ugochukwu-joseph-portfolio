@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 <body class="is-loading">
   <!-- Intro loader -->
@@ -94,6 +94,7 @@
 
     <!-- SHOWREEL -->
     <section class="reel shell" id="reel">
+      <p class="eyebrow blur-in"><span class="dot"></span>Showreel 2026</p>
       <h2 class="h2 pop">Thirty seconds. That’s all it takes.</h2>
       <div class="reel-stage">
         <div class="reel-frame glass" id="reelFrame">
@@ -103,11 +104,23 @@
               <div class="glass-tile t1 glass"></div><div class="glass-tile t2 glass"></div><div class="glass-tile t3 glass"></div>
             </div>
             <div class="reel-label"><span class="live"></span>Showreel coming soon</div>
+            <div class="reel-now" id="reelNow" hidden><span class="live"></span><span class="now-k">Now playing</span><span class="now-name" id="reelNowName"></span></div>
+            <button class="reel-big glass" id="reelBig" hidden aria-label="Play the showreel with sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Play with sound</span></button>
+            <div class="reel-hud glass" id="reelHud" hidden>
+              <button class="hud-btn" id="reelPlay" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-play" d="M8 5v14l11-7z"/></svg></button>
+              <div class="hud-bar" id="reelBar" role="slider" tabindex="0" aria-label="Showreel position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="hud-track"><i class="hud-fill" id="reelFill"></i></div>
+                <div class="hud-ticks" id="reelTicks"></div>
+              </div>
+              <span class="hud-time" id="reelTime">0:00</span>
+              <button class="hud-btn" id="soundBtn" aria-label="Turn sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="i-waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="i-mute" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+              <button class="hud-btn" id="reelFull" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
           </div>
-          <button class="sound glass" id="soundBtn" hidden>Sound on</button>
         </div>
       </div>
-      <p class="caption blur-in">A cut of recent work for SaaS and software brands. Turn the sound on.</p>
+      <div class="reel-strip-wrap blur-in"><div class="reel-strip" id="reelStrip" role="list" aria-label="Brands in the showreel"></div></div>
+      <p class="caption blur-in">Seventeen moments from SaaS launch films, agency promos and my own studio, Dpeithoros. Tap a brand to jump to it.</p>
     </section>
 
     <!-- SERVICES -->
@@ -294,6 +307,6 @@
     </div>
   </div>
 
-  <script type="module" src="main.js?v=14"></script>
+  <script type="module" src="main.js?v=15"></script>
 </body>
 </html>

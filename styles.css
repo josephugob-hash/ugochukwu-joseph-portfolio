@@ -181,7 +181,59 @@ section{position:relative}
 .reel-label{position:absolute;left:24px;bottom:22px;display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.85);background:rgba(0,0,0,.25);padding:9px 14px;border-radius:999px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .live{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(255,59,48,.7);animation:pulse 2s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(255,59,48,0)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}}
-.sound{position:absolute;right:26px;bottom:26px;padding:9px 16px;border-radius:999px;font-size:13px;font-weight:600}
+
+/* ---------- Showreel v3 ---------- */
+.reel .eyebrow{margin-bottom:18px}
+.reel-inner video{cursor:pointer}
+.reel-inner::after{content:"";position:absolute;inset:auto 0 0 0;height:34%;background:linear-gradient(to top,rgba(5,5,10,.72),transparent);pointer-events:none;opacity:.9;transition:opacity .5s}
+.reel-inner.idle::after{opacity:0}
+.reel-now{position:absolute;left:22px;top:20px;z-index:3;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 12px;border-radius:999px;font-size:12.5px;color:#fff;background:rgba(10,10,18,.38);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.now-k{letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6);font-size:11px}
+.now-name{font-weight:650;display:inline-block}
+.now-name.swap{animation:nowSwap .55s var(--spring)}
+@keyframes nowSwap{from{opacity:0;transform:translateY(8px) scale(.92);filter:blur(4px)}}
+.reel-big{position:absolute;left:50%;top:50%;z-index:4;transform:translate(-50%,-50%);display:flex;align-items:center;gap:12px;height:62px;padding:0 26px 0 20px;border-radius:999px;color:#fff;font-weight:650;font-size:16px;transition:transform .5s var(--spring),opacity .4s}
+.reel-big svg{width:30px;height:30px;padding:7px;border-radius:50%;background:var(--grad);fill:#fff;box-shadow:0 8px 24px -6px rgba(255,59,48,.8)}
+.reel-big:hover{transform:translate(-50%,-50%) scale(1.06)}
+.reel-big.gone{opacity:0;transform:translate(-50%,-50%) scale(.8);pointer-events:none}
+.reel-hud{position:absolute;left:18px;right:18px;bottom:16px;z-index:3;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;transition:opacity .5s,transform .5s var(--ease)}
+.reel-inner.idle .reel-hud{opacity:0;transform:translateY(10px)}
+.reel-inner.idle .reel-now{opacity:.0;transition:opacity .5s}
+.reel-now{transition:opacity .5s}
+.hud-btn{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:50%;color:#fff;transition:background .3s,transform .4s var(--spring)}
+.hud-btn:hover{background:rgba(255,255,255,.12);transform:scale(1.08)}
+.hud-btn svg{width:20px;height:20px;fill:currentColor}
+#reelPlay .i-play{display:none}#reelPlay.paused .i-play{display:block}#reelPlay.paused .i-pause{display:none}
+#soundBtn .i-waves{display:none}#soundBtn.on .i-waves{display:block}#soundBtn.on .i-mute{display:none}
+.hud-bar{position:relative;flex:1;height:38px;cursor:pointer;touch-action:none}
+.hud-track{position:absolute;left:4px;right:4px;top:50%;height:4px;margin-top:-2px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;transition:height .3s,margin .3s}
+.hud-bar:hover .hud-track{height:7px;margin-top:-3.5px}
+.hud-fill{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);background:var(--grad);box-shadow:0 0 14px rgba(255,90,40,.8)}
+.hud-ticks{position:absolute;left:4px;right:4px;top:50%;height:0;pointer-events:none}
+.hud-ticks i{position:absolute;top:-4px;width:2px;height:8px;margin-left:-1px;border-radius:2px;background:rgba(255,255,255,.4)}
+.hud-time{font:600 12.5px/1 var(--body);font-variant-numeric:tabular-nums;color:rgba(255,255,255,.85);min-width:74px;text-align:center}
+.reel-strip-wrap{width:100%;margin-top:22px;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.reel-strip{display:flex;gap:10px;overflow-x:auto;padding:10px 4%;scroll-snap-type:x proximity;scrollbar-width:none;scroll-behavior:smooth}
+.reel-strip::-webkit-scrollbar{display:none}
+.chip{flex:none;width:156px;scroll-snap-align:center;position:relative;padding:6px 6px 10px;border-radius:18px;text-align:left;color:var(--paper);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);transition:transform .5s var(--spring),background .4s,border-color .4s,box-shadow .4s}
+.chip img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;opacity:.62;filter:saturate(.7);transition:opacity .4s,filter .4s}
+.chip b{display:block;margin:8px 4px 0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip small{display:block;margin:1px 4px 0;font-size:11px;color:var(--mist);font-variant-numeric:tabular-nums}
+.chip .cp{position:absolute;left:10px;right:10px;bottom:4px;height:2px;border-radius:2px;background:var(--grad);transform-origin:0 50%;transform:scaleX(0)}
+.chip:hover{transform:translateY(-3px)}.chip:hover img{opacity:.9}
+.chip.on{background:rgba(255,255,255,.09);border-color:rgba(255,122,26,.55);box-shadow:0 14px 34px -14px rgba(255,59,48,.65),0 0 0 1px rgba(47,123,255,.25) inset;transform:translateY(-4px)}
+.chip.on img{opacity:1;filter:none}
+:fullscreen .reel-inner,.reel-inner:fullscreen{border-radius:0}
+@media (max-width:600px){
+  .reel-now{left:10px;top:10px;padding:6px 10px;font-size:11px}.now-k{display:none}
+  .reel-hud{left:8px;right:8px;bottom:8px;padding:3px 6px;gap:2px}
+  .hud-btn{width:32px;height:32px}.hud-btn svg{width:17px;height:17px}
+  .hud-time{min-width:0;font-size:11px}
+  #reelFull{display:none}
+  .reel-big{height:50px;font-size:14px;padding:0 18px 0 14px}.reel-big svg{width:26px;height:26px}
+  .chip{width:122px}
+}
+/* ---------- end showreel v3 ---------- */
 
 /* ---------- Services ---------- */
 .services{padding:120px 0}
