@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=16" />
+  <link rel="stylesheet" href="styles.css?v=17" />
 </head>
 <body class="is-loading">
   <!-- Intro loader -->
@@ -94,8 +94,11 @@
 
     <!-- SHOWREEL -->
     <section class="reel shell" id="reel">
-      <p class="eyebrow blur-in"><span class="dot"></span>Showreel 2026</p>
-      <h2 class="h2 pop">Thirty seconds. That’s all it takes.</h2>
+      <p class="reel-eye glass blur-in"><span class="live"></span><span class="re-k">Showreel 2026</span><span class="re-tc" id="reelTC">00:00:00</span></p>
+      <h2 class="reel-h" id="reelH" aria-label="Thirty seconds. That’s all it takes.">
+        <span class="rh-a" data-split aria-hidden="true">Thirty seconds.</span>
+        <span class="rh-b" aria-hidden="true"><span data-split>That’s all it</span> <span class="rh-take"><span data-split>takes.</span><svg class="rh-swoosh" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="swg" x1="0" x2="1"><stop offset="0" stop-color="#FF3B30"/><stop offset=".5" stop-color="#FF7A1A"/><stop offset="1" stop-color="#2F7BFF"/></linearGradient></defs><path d="M6 28 C 70 8, 160 6, 294 18" pathLength="1"/></svg></span></span>
+      </h2>
       <div class="reel-stage">
         <div class="reel-frame glass" id="reelFrame">
           <div class="reel-inner" id="reelInner">
@@ -307,6 +310,6 @@
     </div>
   </div>
 
-  <script type="module" src="main.js?v=16"></script>
+  <script type="module" src="main.js?v=17"></script>
 </body>
 </html>

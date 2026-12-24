@@ -1,5 +1,5 @@
-import { site } from "./config.js?v=16";
-import { projects } from "./projects.js?v=16";
+import { site } from "./config.js?v=17";
+import { projects } from "./projects.js?v=17";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -32,7 +32,7 @@ if (site.showreelUrl) {
   $(".reel-placeholder").replaceWith(v); $(".reel-label").remove();
   const inner = $("#reelInner"), hud = $("#reelHud"), big = $("#reelBig"), now = $("#reelNow"), nowName = $("#reelNowName");
   const playBtn = $("#reelPlay"), snd = $("#soundBtn"), full = $("#reelFull"), bar = $("#reelBar"), fill = $("#reelFill"), time = $("#reelTime"), strip = $("#reelStrip"), ticks = $("#reelTicks");
-  const chs = site.showreelChapters || [];
+  const chs = site.showreelChapters || [], tc = $("#reelTC");
   hud.hidden = false; big.hidden = false; if (chs.length) now.hidden = false;
   const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
   let userPaused = false, cur = -1, stripSeen = false, dragging = false;
@@ -54,6 +54,7 @@ if (site.showreelUrl) {
   new IntersectionObserver(([e]) => { stripSeen = e.isIntersecting; }, { threshold: 0.4 }).observe(strip);
   const tick = () => {
     const d = v.duration || 0, t = v.currentTime || 0;
+    if (tc) tc.textContent = `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(Math.floor(t % 60)).padStart(2, "0")}:${String(Math.floor((t % 1) * 30)).padStart(2, "0")}`;
     if (d) { fill.style.transform = `scaleX(${t / d})`; bar.setAttribute("aria-valuenow", Math.round(t / d * 100)); time.textContent = `${fmt(t)} / ${fmt(d)}`; }
     let k = 0; for (let i = 0; i < chs.length; i++) if (t >= chs[i].at - 0.15) k = i;
     if (chs.length) {
@@ -87,6 +88,22 @@ if (site.showreelUrl) {
   let idleT; const wake = () => { inner.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(() => { if (!v.paused && !dragging) inner.classList.add("idle"); }, 2600); };
   inner.addEventListener("pointermove", wake); inner.addEventListener("touchstart", wake, { passive: true }); wake();
   new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!userPaused) v.play().catch(() => {}); } else v.pause(); }, { threshold: 0.25 }).observe(v);
+}
+
+/* ---------- Showreel heading: letters flip up, gradient line drifts ---------- */
+{
+  const H = $("#reelH");
+  if (H) {
+    let k = 0;
+    $$("[data-split]", H).forEach(el => {
+      const words = el.textContent.split(" ");
+      el.innerHTML = words.map(w => `<span class="w">${[...w].map(c => `<span class="ch" style="--d:${(0.05 + k++ * 0.035).toFixed(3)}s">${c}</span>`).join("")}</span>`).join(" ");
+    });
+    const line = $(".rh-a", H);
+    const paint = () => { line.style.setProperty("--lw", line.offsetWidth + "px"); const base = line.getBoundingClientRect().left; $$(".ch", line).forEach(c => c.style.setProperty("--x", (c.getBoundingClientRect().left - base) + "px")); };
+    paint(); addEventListener("resize", paint); document.fonts && document.fonts.ready.then(paint);
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { paint(); H.classList.add("in"); o.disconnect(); } }, { threshold: 0.35 }).observe(H);
+  }
 }
 
 /* ---------- Split headline words ---------- */
@@ -332,12 +349,13 @@ function onScroll() {
   const hp = clamp(y / vh);
   if (!reduced) {
     heroObj.style.transform = `translateY(${hp * 120}px) scale(${1 - hp * 0.45}) rotate(${hp * -8}deg)`;
-    heroObj.style.opacity = String(1 - hp * 1.1);
+    heroObj.style.opacity = String(1 - hp * (innerWidth < 700 ? 0.7 : 1.1));
     heroCopy.style.transform = `translateY(${-hp * 80}px)`; heroCopy.style.opacity = String(1 - hp * 1.2);
     // reel morph: from a rounded glass blob into a flat 16:9 frame
     const r = reelFrame.getBoundingClientRect();
-    const rp = clamp(1 - (r.top - vh * 0.15) / (vh * 0.85));
-    const inset = (1 - rp) * 30, round = 34 + (1 - rp) * 160;
+    const narrow = innerWidth < 700;
+    const rp = narrow ? clamp(1 - (r.top - vh * 0.2) / (vh * 0.5)) : clamp(1 - (r.top - vh * 0.15) / (vh * 0.85));
+    const inset = (1 - rp) * (narrow ? 6 : 30), round = (narrow ? 24 : 34) + (1 - rp) * (narrow ? 26 : 160);
     reelFrame.style.clipPath = `inset(${inset}% ${inset * 0.6}% round ${round}px)`;
     reelFrame.style.transform = `rotateX(${(1 - rp) * 22}deg) scale(${0.85 + rp * 0.15})`;
     // marquee drift + focus
