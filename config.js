@@ -7,6 +7,7 @@ export const site = {
   linkedin: "https://www.linkedin.com/in/ugochukwu-joseph-bb7bb2269/",
   showreelUrl: "media/showreel.mp4", // your 30-second reel
   showreelPoster: "media/showreel.jpg",
+  showreelSmall: "media/showreel-sm.mp4", // lighter copy for phones and the hero MacBook
   // Brands in the showreel, in order, with the second each shot starts. Thumbnails are media/reel/ch0.jpg, ch1.jpg ...
   showreelChapters: [
     { name: "Social27", at: 0.0 },

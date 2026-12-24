@@ -1,5 +1,5 @@
-import { site } from "./config.js?v=21";
-import { projects } from "./projects.js?v=21";
+import { site } from "./config.js?v=22";
+import { projects } from "./projects.js?v=22";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -26,7 +26,7 @@ if (site.photoUrl) {
 }
 if (site.showreelUrl) {
   const v = document.createElement("video");
-  Object.assign(v, { src: site.showreelUrl, muted: true, loop: true, playsInline: true, preload: "metadata" });
+  Object.assign(v, { src: innerWidth < 700 && site.showreelSmall ? site.showreelSmall : site.showreelUrl, muted: true, loop: true, playsInline: true, preload: "metadata" });
   if (site.showreelPoster) v.poster = site.showreelPoster;
   v.setAttribute("aria-label", "Showreel of motion design work for SaaS brands");
   $(".reel-placeholder").replaceWith(v); $(".reel-label").remove();
@@ -67,9 +67,13 @@ if (site.showreelUrl) {
         if (stripSeen && !strip.matches(":hover")) strip.scrollTo({ left: chips[k].offsetLeft - strip.clientWidth / 2 + chips[k].offsetWidth / 2, behavior: reduced ? "auto" : "smooth" });
       }
     }
-    requestAnimationFrame(tick);
+    if (!v.paused && reelSeen) raf = requestAnimationFrame(tick); else raf = 0;
   };
-  requestAnimationFrame(tick);
+  let raf = 0, reelSeen = false;
+  const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  v.addEventListener("play", kick); v.addEventListener("seeked", kick); v.addEventListener("timeupdate", kick);
+  new IntersectionObserver(([e]) => { reelSeen = e.isIntersecting; if (reelSeen) kick(); }).observe(inner);
+  kick();
   // controls
   v.addEventListener("play", () => playBtn.classList.remove("paused"));
   v.addEventListener("pause", () => playBtn.classList.add("paused"));
@@ -184,7 +188,7 @@ function sizeMac() {
   stage.style.setProperty("--r", `${r}px`);
 }
 sizeMac(); addEventListener("resize", sizeMac);
-if (site.showreelUrl) macVideo.src = site.showreelUrl;
+if (site.showreelUrl) macVideo.src = site.showreelSmall || site.showreelUrl;
 const heroVideos = () => [macVideo, ...$$("video", orbit)];
 new IntersectionObserver(([e]) => {
   heroVideos().forEach(v => { if (e.isIntersecting && !reduced) v.play().catch(() => {}); else v.pause(); });
@@ -197,26 +201,33 @@ if (finePointer && !reduced) {
   addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; glow.classList.add("on"); }, { passive: true });
   document.addEventListener("pointerleave", () => glow.classList.remove("on"));
   document.addEventListener("pointerover", e => glow.classList.toggle("ring", !!e.target.closest("a,button,.wcard,input,textarea,.tilt")));
-  (function loop() { gx += (mx - gx) * 0.2; gy += (my - gy) * 0.2; glow.style.transform = `translate(${gx}px,${gy}px)`; requestAnimationFrame(loop); })();
+  let gRaf = 0;
+  const gLoop = () => { gx += (mx - gx) * 0.2; gy += (my - gy) * 0.2; glow.style.transform = `translate(${gx}px,${gy}px)`;
+    gRaf = Math.abs(mx - gx) + Math.abs(my - gy) > 0.5 ? requestAnimationFrame(gLoop) : 0; };
+  addEventListener("pointermove", () => { if (!gRaf) gRaf = requestAnimationFrame(gLoop); }, { passive: true });
 }
 
 /* ---------- Torch headline ---------- */
 const torch = $("#torch");
 const setTorch = (x, y) => { torch.style.setProperty("--tx", `${x}px`); torch.style.setProperty("--ty", `${y}px`); };
-if (finePointer && !reduced) {
-  let tx = -400, ty = -400, cx = tx, cy = ty, active = false;
-  $("#hero").addEventListener("pointermove", e => { const r = torch.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; active = true; });
-  (function loop() {
-    if (!active) { const t = performance.now() / 1000, r = torch.getBoundingClientRect(); tx = r.width * (0.5 + Math.sin(t * 0.5) * 0.4); ty = r.height * (0.5 + Math.cos(t * 0.7) * 0.35); }
-    cx += (tx - cx) * 0.14; cy += (ty - cy) * 0.14; setTorch(cx, cy); requestAnimationFrame(loop);
-  })();
-} else {
-  (function loop() {
-    const t = performance.now() / 1000, r = torch.getBoundingClientRect();
-    setTorch(r.width * (0.5 + Math.sin(t * 0.45) * 0.42), r.height * (0.45 + Math.cos(t * 0.6) * 0.35 + Math.min(scrollY / 2000, 0.15)));
-    if (!reduced) requestAnimationFrame(loop);
-  })();
-  if (reduced) setTorch(9999, 9999), torch.querySelector(".torch-base").style.color = "var(--paper)";
+{
+  let tw = 0, th = 0, heroOn = true, tRaf = 0;
+  const measure = () => { const r = torch.getBoundingClientRect(); tw = r.width; th = r.height; };
+  measure(); addEventListener("resize", measure);
+  if (reduced) { setTorch(9999, 9999); torch.querySelector(".torch-base").style.color = "var(--paper)"; }
+  else {
+    let tx = -400, ty = -400, cx = tx, cy = ty, active = false;
+    if (finePointer) $("#hero").addEventListener("pointermove", e => { const r = torch.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; active = true; });
+    const loop = () => {
+      const t = performance.now() / 1000;
+      if (finePointer) {
+        if (!active) { tx = tw * (0.5 + Math.sin(t * 0.5) * 0.4); ty = th * (0.5 + Math.cos(t * 0.7) * 0.35); }
+        cx += (tx - cx) * 0.14; cy += (ty - cy) * 0.14; setTorch(cx, cy);
+      } else setTorch(tw * (0.5 + Math.sin(t * 0.45) * 0.42), th * (0.45 + Math.cos(t * 0.6) * 0.35));
+      tRaf = heroOn ? requestAnimationFrame(loop) : 0;
+    };
+    new IntersectionObserver(([en]) => { heroOn = en.isIntersecting; if (heroOn && !tRaf) { measure(); tRaf = requestAnimationFrame(loop); } }).observe(torch);
+  }
 }
 
 /* ---------- Work grid ---------- */
@@ -390,7 +401,7 @@ const endpoint = `https://formsubmit.co/ajax/${site.formEmail || site.email}`;
 new IntersectionObserver(([e], o) => {
   if (!e.isIntersecting) return; o.disconnect();
   const l = document.createElement("link"); l.rel = "preconnect"; l.href = "https://formsubmit.co"; document.head.append(l);
-}, { rootMargin: "600px" }).observe(form);
+}, { rootMargin: "2000px" }).observe(form);
 
 // FormSubmit can take a while to answer even though the mail is already on its way,
 // so wait long, read any 200 as sent, and never resend on our own (that made double briefs).
@@ -398,7 +409,7 @@ async function postBrief() {
   const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 45000);
   try {
     const res = await fetch(endpoint, {
-      method: "POST", signal: ctrl.signal,
+      method: "POST", signal: ctrl.signal, mode: "cors",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
         _subject: briefSubject(), _template: "table", _replyto: val("email"), _captcha: "false",
@@ -416,9 +427,19 @@ async function postBrief() {
 }
 
 /* ---------- "Request sent" pop-up ---------- */
+function showSendFailed(backup) {
+  modal.classList.add("failed");
+  $("#sentTitle").innerHTML = 'It didn’t go through. <span class="grad-text">Please try again.</span>';
+  $("#sentText").innerHTML = `Your connection dropped before it reached me. Send it once more, or <a href="${backup}">email it to me instead</a>.`;
+  note.innerHTML = `It didn’t send. Please try again, or <a href="${backup}">email it to me instead</a>.`;
+  if (modal.hidden) { modal.hidden = false; document.body.classList.add("modal-open"); }
+}
 const modal = $("#sentModal");
 let lastFocus = null;
 function openSent(name, email) {
+  modal.classList.remove("failed");
+  $("#sentTitle").innerHTML = 'Your request has been <span class="grad-text">sent successfully.</span>';
+  $("#sentText").innerHTML = 'Thanks<span id="sentName"></span>. Your brief is in my inbox, and I’ll reply to <b id="sentEmail">your email</b> personally.';
   $("#sentName").textContent = name ? `, ${name.split(/\s+/)[0]}` : "";
   $("#sentEmail").textContent = email || "your email";
   lastFocus = document.activeElement;
@@ -443,17 +464,12 @@ form.addEventListener("submit", async e => {
   const missing = ["name", "email", "what"].filter(n => !val(n) || !form.elements[n].checkValidity());
   missing.forEach(n => form.elements[n].classList.add("bad"));
   if (missing.length) { note.textContent = "Please add your name, your email and what you need."; form.elements[missing[0]].focus(); return; }
-  form.classList.add("sending"); sendLabel.textContent = "Sending…"; note.textContent = "Sending your brief…";
-  let result = "failed";
-  try { result = await postBrief(); } catch { result = "failed"; }
-  form.classList.remove("sending");
-  if (result === "failed") {
-    sendLabel.textContent = "Try again";
-    note.innerHTML = `It didn’t send just now. Tap <b>Try again</b>, or <a href="${mailBackup()}">email it to me instead</a>.`;
-    return;
-  }
-  const who = val("name"), mail = val("email");
+  // show the thank-you at once; the brief is handed to the mail service in the background
+  const who = val("name"), mail = val("email"), backup = mailBackup();
+  const saved = ["name", "email", "company", "website", "what"].map(n => [n, form.elements[n].value]);
+  const sending = postBrief();
   openSent(who, mail);
-  form.reset(); sendLabel.textContent = "Send it over";
-  note.textContent = result === "sent" ? "Sent. Thanks, I’ll reply by email." : "Your brief is on its way. I’ll reply by email.";
+  form.reset(); sendLabel.textContent = "Send it over"; note.textContent = "Sent. Thanks, I’ll reply by email.";
+  const result = await sending.catch(() => "failed");
+  if (result === "failed") { saved.forEach(([n, v]) => (form.elements[n].value = v)); sendLabel.textContent = "Try again"; showSendFailed(backup); }
 });
