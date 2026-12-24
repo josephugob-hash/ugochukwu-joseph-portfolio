@@ -33,5 +33,6 @@ export const site = {
   turnaroundWeeks: "",  // e.g. "2 to 3"
   replyTime: "",        // e.g. "one working day"
   photoUrl: "assets/joseph.jpg", // your portrait (shown unedited)
+  formEndpoint: "send.php", // on your own hosting, briefs go through send.php and your info@ugojoe.studio mailbox
   formEmail: "", // optional: the private alias FormSubmit emails you after activation; blank uses your email
 };

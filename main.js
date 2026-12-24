@@ -1,5 +1,5 @@
-import { site } from "./config.js?v=22";
-import { projects } from "./projects.js?v=22";
+import { site } from "./config.js?v=23";
+import { projects } from "./projects.js?v=23";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -396,11 +396,13 @@ const val = n => (form.elements[n].value || "").trim();
 const briefText = () => `Name: ${val("name")}\nEmail: ${val("email")}\nCompany: ${val("company")}\nWebsite: ${val("website")}\n\nWhat they need:\n${val("what")}`;
 const briefSubject = () => `New brief from ${val("name")}${val("company") ? `, ${val("company")}` : ""}`;
 const mailBackup = () => `mailto:${site.email}?subject=${encodeURIComponent(briefSubject())}&body=${encodeURIComponent(briefText())}`;
-const endpoint = `https://formsubmit.co/ajax/${site.formEmail || site.email}`;
+// On your own hosting (ugojoe.studio) briefs go through send.php and your mailbox; on GitHub Pages, through FormSubmit.
+const ownMailer = !!site.formEndpoint && !/github\.io$/.test(location.hostname);
+const endpoint = ownMailer ? site.formEndpoint : `https://formsubmit.co/ajax/${site.formEmail || site.email}`;
 // warm up the connection as soon as the form comes near the screen, so the send itself is quick
 new IntersectionObserver(([e], o) => {
   if (!e.isIntersecting) return; o.disconnect();
-  const l = document.createElement("link"); l.rel = "preconnect"; l.href = "https://formsubmit.co"; document.head.append(l);
+  const l = document.createElement("link"); l.rel = "preconnect"; l.href = ownMailer ? location.origin : "https://formsubmit.co"; document.head.append(l);
 }, { rootMargin: "2000px" }).observe(form);
 
 // FormSubmit can take a while to answer even though the mail is already on its way,
@@ -411,13 +413,16 @@ async function postBrief() {
     const res = await fetch(endpoint, {
       method: "POST", signal: ctrl.signal, mode: "cors",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        _subject: briefSubject(), _template: "table", _replyto: val("email"), _captcha: "false",
-        Name: val("name"), Email: val("email"), email: val("email"), Company: val("company"), Website: val("website"),
-        "What they need": val("what"),
-      }),
+      body: JSON.stringify(ownMailer
+        ? { name: val("name"), email: val("email"), company: val("company"), website: val("website"), what: val("what"), _honey: val("_honey") }
+        : {
+          _subject: briefSubject(), _template: "table", _replyto: val("email"), _captcha: "false",
+          Name: val("name"), Email: val("email"), email: val("email"), Company: val("company"), Website: val("website"),
+          "What they need": val("what"),
+        }),
     });
     const data = await res.json().catch(() => ({}));
+    if (ownMailer) return res.ok && data.ok === true ? "sent" : "failed";
     if (res.ok && String(data.success) !== "false") return "sent";
     return "failed";
   } catch (err) {
