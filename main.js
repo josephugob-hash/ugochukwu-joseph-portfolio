@@ -1,5 +1,5 @@
-import { site } from "./config.js?v=17";
-import { projects } from "./projects.js?v=17";
+import { site } from "./config.js?v=18";
+import { projects } from "./projects.js?v=18";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -100,7 +100,8 @@ if (site.showreelUrl) {
       el.innerHTML = words.map(w => `<span class="w">${[...w].map(c => `<span class="ch" style="--d:${(0.05 + k++ * 0.035).toFixed(3)}s">${c}</span>`).join("")}</span>`).join(" ");
     });
     const line = $(".rh-a", H);
-    const paint = () => { line.style.setProperty("--lw", line.offsetWidth + "px"); const base = line.getBoundingClientRect().left; $$(".ch", line).forEach(c => c.style.setProperty("--x", (c.getBoundingClientRect().left - base) + "px")); };
+    // gradient runs along the reading order, so it flows red to blue even when the line wraps on phones
+    const paint = () => { let acc = 0; $$(".ch", line).forEach(c => { c.style.setProperty("--x", acc + "px"); acc += c.getBoundingClientRect().width; }); line.style.setProperty("--lw", Math.max(acc, 1) / 1.25 + "px"); };
     paint(); addEventListener("resize", paint); document.fonts && document.fonts.ready.then(paint);
     new IntersectionObserver(([e], o) => { if (e.isIntersecting) { paint(); H.classList.add("in"); o.disconnect(); } }, { threshold: 0.35 }).observe(H);
   }
@@ -350,7 +351,8 @@ function onScroll() {
   if (!reduced) {
     heroObj.style.transform = `translateY(${hp * 120}px) scale(${1 - hp * 0.45}) rotate(${hp * -8}deg)`;
     heroObj.style.opacity = String(1 - hp * (innerWidth < 700 ? 0.7 : 1.1));
-    heroCopy.style.transform = `translateY(${-hp * 80}px)`; heroCopy.style.opacity = String(1 - hp * 1.2);
+    const nw = innerWidth < 700;
+    heroCopy.style.transform = `translateY(${-hp * (nw ? 30 : 80)}px)`; heroCopy.style.opacity = String(1 - hp * (nw ? 0.55 : 1.2));
     // reel morph: from a rounded glass blob into a flat 16:9 frame
     const r = reelFrame.getBoundingClientRect();
     const narrow = innerWidth < 700;
