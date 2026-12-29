@@ -1,5 +1,5 @@
-import { site } from "./config.js?v=24";
-import { projects } from "./projects.js?v=24";
+import { site } from "./config.js?v=25";
+import { projects } from "./projects.js?v=25";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
