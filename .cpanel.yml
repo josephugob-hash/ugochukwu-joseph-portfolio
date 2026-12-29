@@ -1,7 +1,0 @@
----
-# Copies the website from this GitHub repo into public_html when the hosting deploys it.
-# It only adds and replaces files: mail-config.php, send.php, the mailer folder and the stats stay as they are.
-deployment:
-  tasks:
-    - export DEPLOYPATH=$HOME/public_html/
-    - /bin/cp -Rf assets media vendor index.html config.js main.js projects.js scene.js styles.css track.php stats.php $DEPLOYPATH
