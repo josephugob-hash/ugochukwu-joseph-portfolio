@@ -1,10 +1,23 @@
-import { site } from "./config.js?v=26";
-import { projects } from "./projects.js?v=26";
+import { site } from "./config.js?v=27";
+import { projects } from "./projects.js?v=27";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+/* ---------- Private visit stats: track.php on your own hosting writes them, stats.php shows them ---------- */
+const ownHost = !/github\.io$/.test(location.hostname) && location.protocol.startsWith("http");
+const refTag = (() => { const q = new URLSearchParams(location.search); const r = q.get("ref") || q.get("utm_source") || "";
+  if (r) { try { sessionStorage.setItem("uj-ref", r.slice(0, 60)); } catch (e) {} } try { return sessionStorage.getItem("uj-ref") || ""; } catch (e) { return r; } })();
+const sentOnce = new Set();
+function track(ev, extra = "") {
+  if (!ownHost) return;
+  const key = ev + "|" + extra; if (ev !== "visit" && sentOnce.has(key)) return; sentOnce.add(key);
+  const body = JSON.stringify({ ev, extra: String(extra).slice(0, 60), ref: refTag, from: document.referrer ? (() => { try { return new URL(document.referrer).hostname; } catch (e) { return ""; } })() : "", mobile: innerWidth < 700 });
+  try { if (navigator.sendBeacon && navigator.sendBeacon("track.php", new Blob([body], { type: "text/plain" }))) return; } catch (e) {}
+  fetch("track.php", { method: "POST", body, keepalive: true, headers: { "Content-Type": "text/plain" } }).catch(() => {});
+}
+track("visit");
 const mailHref = `mailto:${site.email}?subject=${encodeURIComponent("Let's make my product impossible to ignore")}`;
 
 /* ---------- Contact details from config ---------- */
@@ -79,9 +92,9 @@ if (site.showreelUrl) {
   v.addEventListener("pause", () => playBtn.classList.add("paused"));
   playBtn.onclick = () => { (v.paused ? play : pause)(); wake(); playBtn.setAttribute("aria-label", v.paused ? "Play" : "Pause"); };
   v.onclick = () => { if (!big.classList.contains("gone")) return start(); (v.paused ? play : pause)(); wake(); };
-  const start = () => { setSound(true); seek(0); play(); big.classList.add("gone"); wake(); };
+  const start = () => { setSound(true); seek(0); play(); big.classList.add("gone"); wake(); track("reel", "with sound"); };
   big.onclick = start;
-  snd.onclick = () => { setSound(v.muted); big.classList.add("gone"); play(); wake(); };
+  snd.onclick = () => { setSound(v.muted); big.classList.add("gone"); play(); wake(); if (!v.muted) track("reel", "with sound"); };
   full.onclick = () => { const el = inner; if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); };
   const posFrom = x => { const r = bar.getBoundingClientRect(); return Math.min(1, Math.max(0, (x - r.left) / r.width)) * (v.duration || 0); };
   bar.addEventListener("pointerdown", e => { dragging = true; bar.setPointerCapture(e.pointerId); seek(posFrom(e.clientX)); wake(); });
@@ -301,7 +314,7 @@ function closeCase(replace) {
 }
 function route() {
   const m = location.hash.match(/^#\/work\/([\w-]+)/);
-  if (m) openCase(m[1]); else closeCase(false);
+  if (m) { openCase(m[1]); track("film", m[1]); } else closeCase(false);
 }
 addEventListener("hashchange", route); route();
 $("#caseClose").onclick = () => closeCase(true);
@@ -480,5 +493,6 @@ form.addEventListener("submit", async e => {
   openSent(who, mail);
   form.reset(); sendLabel.textContent = "Send it over"; note.textContent = "Sent. Thanks, I’ll reply by email.";
   const result = await sending.catch(() => "failed");
+  if (result !== "failed") track("brief");
   if (result === "failed") { saved.forEach(([n, v]) => (form.elements[n].value = v)); sendLabel.textContent = "Try again"; showSendFailed(backup); }
 });
