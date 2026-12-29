@@ -5,12 +5,12 @@ export const site = {
   phoneDisplay: "+234 907 849 6562",
   whatsapp: "https://wa.me/2349078496562",
   linkedin: "https://www.linkedin.com/in/ugochukwu-joseph-bb7bb2269/",
-  showreelUrl: "media/showreel.mp4?v=27", // your 2027 showreel, with sound in the showreel section
-  showreelPoster: "media/showreel.jpg?v=27",
-  showreelSmall: "media/showreel-sm.mp4?v=27", // lighter copy for phones
-  showreelTimeline: "media/showreel-timeline.mp4?v=27", // the timeline breakdown, shown on the hero MacBook (silent)
-  showreelTimelineSmall: "media/showreel-timeline-sm.mp4?v=27", // lighter copy for phones
-  showreelTimelinePoster: "media/showreel-timeline.jpg?v=27",
+  showreelUrl: "media/showreel.mp4?v=28", // your 2027 showreel, with sound in the showreel section
+  showreelPoster: "media/showreel.jpg?v=28",
+  showreelSmall: "media/showreel-sm.mp4?v=28", // lighter copy for phones
+  showreelTimeline: "media/showreel-timeline.mp4?v=28", // the timeline breakdown, shown on the hero MacBook (silent)
+  showreelTimelineSmall: "media/showreel-timeline-sm.mp4?v=28", // lighter copy for phones
+  showreelTimelinePoster: "media/showreel-timeline.jpg?v=28",
   // Scenes in the showreel, in order, with the second each starts. Thumbnails are media/reel/ch0.jpg, ch1.jpg ...
   showreelChapters: [
     { name: "Hook", at: 0.0 },

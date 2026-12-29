@@ -1,5 +1,5 @@
-import { site } from "./config.js?v=25";
-import { projects } from "./projects.js?v=25";
+import { site } from "./config.js?v=26";
+import { projects } from "./projects.js?v=26";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -44,7 +44,7 @@ if (site.showreelUrl) {
   const chips = chs.map((c, i) => {
     const b = document.createElement("button");
     b.className = "rchip"; b.setAttribute("role", "listitem");
-    b.innerHTML = `<img src="media/reel/ch${i}.jpg?v=27" alt="" loading="lazy"><b>${c.name}</b><small>${fmt(c.at)}</small><i class="cp"></i>`;
+    b.innerHTML = `<img src="media/reel/ch${i}.jpg?v=28" alt="" loading="lazy"><b>${c.name}</b><small>${fmt(c.at)}</small><i class="cp"></i>`;
     b.onclick = () => { seek(c.at + 0.05); play(); wake(); };
     strip.append(b); return b;
   });
@@ -176,8 +176,8 @@ const clips = small ? [clipSet[0], clipSet[2], clipSet[3], clipSet[5], clipSet[6
 orbit.innerHTML = clips.map((c, i) => {
   const a = (360 / clips.length) * i;
   const media = c.video && !reduced
-    ? `<video src="media/orbit/${c.slug}.mp4?v=27" poster="media/orbit/${c.slug}.jpg?v=27" muted loop playsinline preload="none"></video>`
-    : `<img src="media/orbit/${c.slug}.jpg?v=27" alt="" loading="lazy" />`;
+    ? `<video src="media/orbit/${c.slug}.mp4?v=28" poster="media/orbit/${c.slug}.jpg?v=28" muted loop playsinline preload="none"></video>`
+    : `<img src="media/orbit/${c.slug}.jpg?v=28" alt="" loading="lazy" />`;
   return `<div class="clip" style="--a:${a}deg"><div class="clip-face" style="--glow:${c.glow};--cd:${(2.6 + (i % 3) * 0.5).toFixed(1)}s">${media}<span class="rec"><i></i>${c.video ? "PLAY" : "4K"}</span><span class="bar"></span></div></div>`;
 }).join("");
 function sizeMac() {
