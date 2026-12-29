@@ -1,5 +1,5 @@
-import { site } from "./config.js?v=23";
-import { projects } from "./projects.js?v=23";
+import { site } from "./config.js?v=24";
+import { projects } from "./projects.js?v=24";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -163,16 +163,16 @@ else { sessionStorage.setItem("uj-intro", "1"); setTimeout(startPage, 1650); }
 const stage = $("#macStage"), orbit = $("#orbit"), macVideo = $("#macVideo");
 const small = matchMedia("(max-width: 700px)").matches;
 const clipSet = [
-  { slug: "remanence", video: true, glow: "rgba(255,170,90,.7)" },
-  { slug: "pretxt", glow: "rgba(47,123,255,.8)" },
-  { slug: "mtivity", video: true, glow: "rgba(47,123,255,.8)" },
-  { slug: "dealer-teamwork", glow: "rgba(255,59,48,.8)" },
-  { slug: "qasource", video: true, glow: "rgba(120,220,190,.7)" },
-  { slug: "brisqq", glow: "rgba(255,122,26,.8)" },
-  { slug: "wenthura", video: true, glow: "rgba(255,170,90,.7)" },
+  { slug: "hook", video: true, glow: "rgba(255,59,48,.85)" },
+  { slug: "prompt-box", video: true, glow: "rgba(255,90,70,.75)" },
   { slug: "social27", video: true, glow: "rgba(143,211,255,.8)" },
+  { slug: "kobopot", video: true, glow: "rgba(140,90,255,.8)" },
+  { slug: "knot-to-line", video: true, glow: "rgba(255,59,48,.8)" },
+  { slug: "dpeithoros", video: true, glow: "rgba(47,123,255,.85)" },
+  { slug: "3d-products", video: true, glow: "rgba(255,59,48,.85)" },
+  { slug: "film-wall", video: true, glow: "rgba(255,170,90,.7)" },
 ];
-const clips = small ? [clipSet[0], clipSet[2], clipSet[3], clipSet[7], clipSet[4]] : clipSet;
+const clips = small ? [clipSet[0], clipSet[2], clipSet[3], clipSet[5], clipSet[6]] : clipSet;
 orbit.innerHTML = clips.map((c, i) => {
   const a = (360 / clips.length) * i;
   const media = c.video && !reduced
@@ -188,7 +188,11 @@ function sizeMac() {
   stage.style.setProperty("--r", `${r}px`);
 }
 sizeMac(); addEventListener("resize", sizeMac);
-if (site.showreelUrl) macVideo.src = site.showreelSmall || site.showreelUrl;
+if (site.showreelTimeline) {
+  macVideo.src = small && site.showreelTimelineSmall ? site.showreelTimelineSmall : site.showreelTimeline;
+  if (site.showreelTimelinePoster) macVideo.poster = site.showreelTimelinePoster;
+  macVideo.classList.add("tl");
+} else if (site.showreelUrl) macVideo.src = site.showreelSmall || site.showreelUrl;
 const heroVideos = () => [macVideo, ...$$("video", orbit)];
 new IntersectionObserver(([e]) => {
   heroVideos().forEach(v => { if (e.isIntersecting && !reduced) v.play().catch(() => {}); else v.pause(); });
